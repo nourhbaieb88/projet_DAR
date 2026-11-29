@@ -91,22 +91,111 @@ Détails, règles métier et réponses aux questions d'entretien : [docs/archite
 
 ## Captures d'écran
 
-Toutes les captures proviennent de l'application en fonctionnement (scénario `--demo`).
+Toutes les captures proviennent de l'application réellement exécutée (scénario `--demo`, 4 clients : admin, Alice, Bob, Carol).
+Aucun mot de passe n'est visible.
 
-| | |
-|---|---|
-| ![Connexion](docs/images/01-login.png) | ![Catalogue](docs/images/02-catalogue.png) |
-| ![Détail](docs/images/03-event-detail.png) | ![Admin](docs/images/04-admin-evenements.png) |
-| ![Liste d'attente](docs/images/06-liste-attente.png) | ![Notification JMS](docs/images/07-notification-jms.png) |
+### Parcours illustré du scénario principal
 
-Plusieurs clients simultanés (admin, Alice, Bob, Carol) — refus « complet » pour le 3ᵉ client :
+**0. Quatre clients connectés en même temps** — chaque fenêtre est un client JavaFX indépendant, relié au même serveur
+par RMI (barre d'état : `RMI : localhost:1099`, `JMS : connecté`).
+
+![Quatre clients connectés](docs/images/18-vue-quatre-clients-connectes.png)
+
+**1. Connexion / inscription** — formulaire simple, mot de passe masqué, accès « visiteur » (catalogue en lecture seule).
+
+![Connexion](docs/images/01-login.png)
+
+**2. L'administrateur crée un événement de 2 places** — onglet *Administration ▸ Événements* ; le serveur contrôle le rôle
+ADMIN, valide les champs, puis un bandeau vert confirme la création.
+
+![Création d'événement](docs/images/10-admin-creation-evenement.png)
+
+![Liste des événements (admin)](docs/images/04-admin-evenements.png)
+
+**3. Catalogue, recherche, filtres et détail** — recherche instantanée, filtre par catégorie, tri (date / titre /
+disponibilité), pastille de disponibilité colorée et jauge de remplissage dans la fiche.
+
+![Catalogue](docs/images/02-catalogue.png)
+
+![Fiche détaillée](docs/images/03-event-detail.png)
+
+**4. Alice réserve (appel RMI + transaction JDBC)** — le bandeau jaune est la **notification JMS reçue en direct** ;
+l'onglet affiche déjà « Mes réservations (1) » et la fiche indique « 1 place disponible sur 2 ».
+
+![Réservation d'Alice](docs/images/11-alice-reservation-confirmee.png)
+
+**5. Bob réserve : l'événement devient complet** — pastille rouge « Complet », jauge pleine, bouton « Réserver » désactivé.
+
+![Événement complet](docs/images/12-bob-evenement-complet.png)
+
+**6. Carol tente de réserver : refus propre côté serveur** — l'erreur métier `EVENT_FULL` remonte par RMI et est affichée
+dans un bandeau (pas de fenêtre bloquante) ; la capacité reste inchangée.
+
+![Refus pour événement complet](docs/images/13-carol-refus-complet.png)
+
+**7. Carol rejoint la liste d'attente (position 1)** — le serveur garantit l'ordre d'arrivée (FIFO).
+
+![Liste d'attente](docs/images/06-liste-attente.png)
+
+**8. Alice annule** — action destructive confirmée par l'utilisateur ; la réservation passe à « Annulée » (historique conservé).
+
+![Mes réservations](docs/images/14-alice-mes-reservations.png)
+
+**9. Carol reçoit l'offre en direct (JMS) avec un compte à rebours** — la place est **réservée pour elle** pendant le délai ;
+le bouton « Accepter l'offre » est sélectionné automatiquement.
+
+![Notification JMS](docs/images/07-notification-jms.png)
+
+![Offre avec compte à rebours](docs/images/15-carol-offre-compte-a-rebours.png)
+
+**10. Carol accepte : réservation confirmée** — l'offre passe à « Acceptée », la réservation est créée dans la même transaction.
+
+![Offre acceptée](docs/images/16-carol-offre-acceptee.png)
+
+![Offre acceptée (liste d'attente)](docs/images/08-offre-acceptee.png)
+
+**11. Centre de notifications** — historique persistant (en base) + arrivées en direct ; les non-lues sont marquées « NOUVEAU »
+et retrouvées après reconnexion.
+
+![Centre de notifications](docs/images/17-carol-centre-notifications.png)
+
+**12. Espace administrateur : participants, liste d'attente, statistiques** — participants et statuts d'un événement,
+file d'attente FIFO, puis cartes de synthèse, graphique de fréquentation et tableau classé par demande.
+
+![Participants et attente](docs/images/04b-admin-participants.png)
+
+![Statistiques](docs/images/04c-admin-statistiques.png)
+
+**13. État final : 4 clients cohérents** — Alice annulée, Bob et Carol confirmés, événement complet (2/2).
+
+![Vue finale](docs/images/19-vue-finale-quatre-clients.png)
+
+### Vue d'ensemble : plusieurs clients et refus
 
 ![Plusieurs clients](docs/images/05-deux-clients-et-refus.png)
 
-Statistiques et preuves d'exécution (tests + journal serveur) :
-[statistiques](docs/images/04c-admin-statistiques.png) ·
-[preuves tests et journal](docs/images/09-preuves-tests-et-journal.png) ·
-[dossier docs/evidence](docs/evidence/)
+### Preuves techniques (exécutions réelles)
+
+| Preuve | Contenu | Fichier |
+|---|---|---|
+| Journal serveur | démarrage du Registry RMI, **lookup JNDI**, appels RMI, publications JMS du scénario | [docs/evidence/server-excerpt.txt](docs/evidence/server-excerpt.txt) |
+| Tests + journal (image) | 23 tests OK à gauche, journal à droite | ![Preuves](docs/images/09-preuves-tests-et-journal.png) |
+| Sortie complète Maven | `mvn test` : 23 tests, 0 échec | [docs/evidence/tests-output.txt](docs/evidence/tests-output.txt) |
+| État de la base | événements, réservations, liste d'attente, notifications (toutes publiées), cohérence `reserved = attendu`, mots de passe hachés | [docs/evidence/db-state.txt](docs/evidence/db-state.txt) |
+| Persistance | serveur arrêté puis relancé : mêmes événements, réservation et notifications de Carol | [docs/evidence/persistence.txt](docs/evidence/persistence.txt) |
+
+Schéma d'architecture complet : voir [Architecture](#architecture).
+
+### Correspondance captures ↔ technologies
+
+| Écran / preuve | RMI | JMS | JNDI | JDBC | JavaFX |
+|---|:-:|:-:|:-:|:-:|:-:|
+| Connexion, catalogue, détail | ✔ | | | ✔ | ✔ |
+| Réservation / annulation (étapes 4, 5, 8) | ✔ | ✔ (confirmation) | ✔ (lookup) | ✔ (transaction) | ✔ |
+| Refus « complet » (étape 6) | ✔ (exception métier) | | | ✔ (`UPDATE` conditionnel) | ✔ |
+| Offre en direct (étape 9) | | ✔ (Queue + sélecteur) | ✔ | ✔ (outbox) | ✔ (`Platform.runLater`) |
+| Administration et statistiques | ✔ (rôle ADMIN) | ✔ (Topic) | | ✔ | ✔ |
+| Journal serveur | ✔ | ✔ | ✔ | | |
 
 ## Prérequis
 
