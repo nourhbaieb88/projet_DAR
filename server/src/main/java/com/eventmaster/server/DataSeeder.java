@@ -32,15 +32,15 @@ public final class DataSeeder {
         auth.register("Carol Ben Salah", "carol@eventmaster.local", demoPwd);
 
         LocalDateTime base = LocalDateTime.now().withMinute(0).withSecond(0).withNano(0);
-        create(booking, "Conference Java & Systemes Repartis", "Retours d'experience RMI, JMS et microservices.",
-                "Conference", "Faculte des Sciences de Sfax", base.plusDays(7).withHour(9), 120);
+        create(booking, "Conférence Java & Systèmes Répartis", "Retours d'expérience RMI, JMS et microservices.",
+                "Conférence", "Faculté des Sciences de Sfax", base.plusDays(7).withHour(9), 120);
         create(booking, "Atelier JavaFX : interfaces modernes", "Atelier pratique : construire une interface ergonomique.",
-                "Atelier", "Salle B12 - Departement Informatique", base.plusDays(10).withHour(14), 25);
-        create(booking, "Concert de printemps", "Soiree musicale avec l'orchestre universitaire.",
-                "Culture", "Theatre Municipal de Sfax", base.plusDays(14).withHour(20), 300);
-        create(booking, "Hackathon EventMaster 24h", "Equipes de 2 a 4 : concevez une application repartie.",
+                "Atelier", "Salle B12 - Département Informatique", base.plusDays(10).withHour(14), 25);
+        create(booking, "Concert de printemps", "Soirée musicale avec l'orchestre universitaire.",
+                "Culture", "Théâtre Municipal de Sfax", base.plusDays(14).withHour(20), 300);
+        create(booking, "Hackathon EventMaster 24h", "Équipes de 2 a 4 : concevez une application repartie.",
                 "Concours", "Technopole de Sfax", base.plusDays(21).withHour(8), 40);
-        create(booking, "Tournoi d'echecs inter-facultes", "Tournoi rapide, inscriptions limitees.",
+        create(booking, "Tournoi d'échecs inter-facultes", "Tournoi rapide, inscriptions limitées.",
                 "Sport", "Gymnase universitaire", base.plusDays(5).withHour(10), 16);
         log.info("[SEED] donnees de demonstration creees (admin@eventmaster.local, alice/bob/carol@eventmaster.local)");
     }

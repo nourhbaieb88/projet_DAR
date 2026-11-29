@@ -84,9 +84,9 @@ public class EventServiceImpl implements EventService {
 
     @Override
     public ReservationDTO reserve(String token, long eventId) throws BusinessException {
-        return guard("reserve", () -> {
+        return guard("réserve", () -> {
             Session s = auth.require(token);
-            log.info("[RMI] reserve(user={}, event={})", s.name(), eventId);
+            log.info("[RMI] réserve(user={}, event={})", s.name(), eventId);
             return booking.reserve(s.userId(), eventId);
         });
     }
@@ -95,7 +95,7 @@ public class EventServiceImpl implements EventService {
     public void cancelReservation(String token, long reservationId) throws BusinessException {
         guard("cancelReservation", () -> {
             Session s = auth.require(token);
-            log.info("[RMI] cancelReservation(user={}, reservation={})", s.name(), reservationId);
+            log.info("[RMI] cancelReservation(user={}, réservation={})", s.name(), reservationId);
             booking.cancelReservation(s.userId(), s.isAdmin(), reservationId);
             return null;
         });

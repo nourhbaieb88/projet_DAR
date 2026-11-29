@@ -37,23 +37,23 @@ public class AuthService {
 
     public UserDTO registerWithRole(String name, String email, String password, String role) throws BusinessException {
         if (name == null || name.isBlank() || name.length() > 100)
-            throw new BusinessException(BusinessException.INVALID, "Nom invalide (1 a 100 caracteres).");
+            throw new BusinessException(BusinessException.INVALID, "Nom invalide (1 a 100 caractères).");
         if (email == null || !EMAIL.matcher(email.trim()).matches() || email.length() > 150)
             throw new BusinessException(BusinessException.INVALID, "Adresse e-mail invalide.");
         if (password == null || password.length() < 6 || password.length() > 100)
-            throw new BusinessException(BusinessException.INVALID, "Mot de passe : 6 caracteres minimum.");
+            throw new BusinessException(BusinessException.INVALID, "Mot de passe : 6 caractères minimum.");
         String mail = email.trim().toLowerCase();
         String hash = PasswordHasher.hash(password);
         try {
             return db.tx(c -> {
                 if (Dao.Users.findByEmail(c, mail).isPresent())
-                    throw new BusinessException(BusinessException.INVALID, "Cette adresse e-mail est deja utilisee.");
+                    throw new BusinessException(BusinessException.INVALID, "Cette adresse e-mail est déjà utilisee.");
                 long id = Dao.Users.insert(c, name.trim(), mail, hash, role);
                 return new UserDTO(id, name.trim(), mail, role);
             });
         } catch (BusinessException e) {
             if (BusinessException.ALREADY_RESERVED.equals(e.getCode()))
-                throw new BusinessException(BusinessException.INVALID, "Cette adresse e-mail est deja utilisee.");
+                throw new BusinessException(BusinessException.INVALID, "Cette adresse e-mail est déjà utilisee.");
             throw e;
         }
     }
@@ -81,7 +81,7 @@ public class AuthService {
         Session s = token == null ? null : sessions.get(token);
         if (s == null || s.expiresAt().isBefore(Instant.now())) {
             if (token != null) sessions.remove(token);
-            throw new BusinessException(BusinessException.UNAUTHENTICATED, "Session expiree : reconnectez-vous.");
+            throw new BusinessException(BusinessException.UNAUTHENTICATED, "Session expirée : reconnectez-vous.");
         }
         return s;
     }
@@ -89,7 +89,7 @@ public class AuthService {
     public Session requireAdmin(String token) throws BusinessException {
         Session s = require(token);
         if (!s.isAdmin())
-            throw new BusinessException(BusinessException.FORBIDDEN, "Operation reservee aux administrateurs.");
+            throw new BusinessException(BusinessException.FORBIDDEN, "Opération réservée aux administrateurs.");
         return s;
     }
 }

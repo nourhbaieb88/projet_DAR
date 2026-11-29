@@ -64,7 +64,7 @@ public class BookingService {
 
     public EventDTO getEvent(long id) throws BusinessException {
         return db.tx(c -> Dao.Events.find(c, id)
-                .orElseThrow(() -> new BusinessException(BusinessException.NOT_FOUND, "Evenement introuvable.")));
+                .orElseThrow(() -> new BusinessException(BusinessException.NOT_FOUND, "Événement introuvable.")));
     }
 
     public List<String> categories() throws BusinessException {
@@ -77,20 +77,20 @@ public class BookingService {
             EventDTO e = Dao.Events.lock(c, eventId);
             requireBookable(e);
             if (Dao.Reservations.hasActive(c, userId, eventId))
-                throw new BusinessException(BusinessException.ALREADY_RESERVED, "Vous avez deja une reservation pour cet evenement.");
+                throw new BusinessException(BusinessException.ALREADY_RESERVED, "Vous avez déjà une réservation pour cet événement.");
             if (Dao.Waitlist.hasActive(c, userId, eventId))
                 throw new BusinessException(BusinessException.ALREADY_WAITING,
-                        "Vous etes deja sur la liste d'attente (ou une offre est en cours) pour cet evenement.");
+                        "Vous êtes déjà sur la liste d'attente (ou une offre est en cours) pour cet événement.");
             if (Dao.Events.tryTake(c, eventId) == 0)
                 throw new BusinessException(BusinessException.EVENT_FULL,
-                        "Evenement complet : vous pouvez rejoindre la liste d'attente.");
+                        "Événement complet : vous pouvez rejoindre la liste d'attente.");
             long id = Dao.Reservations.insert(c, userId, eventId);
             ReservationDTO res = Dao.Reservations.find(c, id).orElseThrow();
-            Dao.Notifications.insert(c, userId, eventId, "RESERVATION_CONFIRMED", "Reservation confirmee",
-                    "Votre reservation " + res.reference() + " pour \"" + e.title() + "\" est confirmee.");
+            Dao.Notifications.insert(c, userId, eventId, "RESERVATION_CONFIRMED", "Réservation confirmée",
+                    "Votre réservation " + res.reference() + " pour \"" + e.title() + "\" est confirmée.");
             return res;
         });
-        log.info("[BOOK] reservation {} confirmee (user={}, event={})", r.reference(), userId, eventId);
+        log.info("[BOOK] réservation {} confirmée (user={}, event={})", r.reference(), userId, eventId);
         after(eventId);
         return r;
     }
@@ -98,20 +98,20 @@ public class BookingService {
     public void cancelReservation(long userId, boolean admin, long reservationId) throws BusinessException {
         long eventId = db.tx(c -> {
             ReservationDTO probe = Dao.Reservations.find(c, reservationId)
-                    .orElseThrow(() -> new BusinessException(BusinessException.NOT_FOUND, "Reservation introuvable."));
+                    .orElseThrow(() -> new BusinessException(BusinessException.NOT_FOUND, "Réservation introuvable."));
             EventDTO e = Dao.Events.lock(c, probe.eventId());
             ReservationDTO r = Dao.Reservations.find(c, reservationId).orElseThrow();
             if (r.userId() != userId && !admin)
-                throw new BusinessException(BusinessException.FORBIDDEN, "Cette reservation ne vous appartient pas.");
+                throw new BusinessException(BusinessException.FORBIDDEN, "Cette réservation ne vous appartient pas.");
             if (Dao.Reservations.cancel(c, reservationId) == 0)
-                throw new BusinessException(BusinessException.ALREADY_CANCELLED, "Cette reservation est deja annulee.");
+                throw new BusinessException(BusinessException.ALREADY_CANCELLED, "Cette réservation est déjà annulée.");
             Dao.Events.release(c, e.id());
-            Dao.Notifications.insert(c, r.userId(), e.id(), "RESERVATION_CANCELLED", "Reservation annulee",
-                    "Votre reservation " + r.reference() + " pour \"" + e.title() + "\" a ete annulee.");
+            Dao.Notifications.insert(c, r.userId(), e.id(), "RESERVATION_CANCELLED", "Réservation annulée",
+                    "Votre réservation " + r.reference() + " pour \"" + e.title() + "\" a été annulée.");
             processWaitlist(c, e.id());
             return e.id();
         });
-        log.info("[BOOK] reservation {} annulee (event={})", reservationId, eventId);
+        log.info("[BOOK] réservation {} annulée (event={})", reservationId, eventId);
         after(eventId);
     }
 
@@ -129,15 +129,15 @@ public class BookingService {
             EventDTO e = Dao.Events.lock(c, eventId);
             requireBookable(e);
             if (Dao.Reservations.hasActive(c, userId, eventId))
-                throw new BusinessException(BusinessException.ALREADY_RESERVED, "Vous avez deja une reservation pour cet evenement.");
+                throw new BusinessException(BusinessException.ALREADY_RESERVED, "Vous avez déjà une réservation pour cet événement.");
             if (Dao.Waitlist.hasActive(c, userId, eventId))
-                throw new BusinessException(BusinessException.ALREADY_WAITING, "Vous etes deja sur la liste d'attente.");
+                throw new BusinessException(BusinessException.ALREADY_WAITING, "Vous êtes déjà sur la liste d'attente.");
             if (!e.isFull())
                 throw new BusinessException(BusinessException.INVALID, "Des places sont disponibles : reservez directement.");
             long id = Dao.Waitlist.insert(c, userId, eventId);
             WaitlistDTO dto = Dao.Waitlist.find(c, id).orElseThrow();
             Dao.Notifications.insert(c, userId, eventId, "WAITLIST_JOINED", "Liste d'attente",
-                    "Vous etes en position " + dto.position() + " sur la liste d'attente de \"" + e.title() + "\".");
+                    "Vous êtes en position " + dto.position() + " sur la liste d'attente de \"" + e.title() + "\".");
             return dto;
         });
         log.info("[BOOK] user={} inscrit en liste d'attente (event={}, position={})", userId, eventId, w.position());
@@ -155,7 +155,7 @@ public class BookingService {
                 throw new BusinessException(BusinessException.FORBIDDEN, "Cette inscription ne vous appartient pas.");
             if (w.status() != WaitStatus.WAITING)
                 throw new BusinessException(BusinessException.INVALID,
-                        w.status() == WaitStatus.OFFERED ? "Une offre est en cours : acceptez-la ou refusez-la." : "Inscription deja terminee.");
+                        w.status() == WaitStatus.OFFERED ? "Une offre est en cours : acceptez-la ou refusez-la." : "Inscription déjà terminée.");
             Dao.Waitlist.setStatus(c, entryId, WaitStatus.LEFT, null);
             return w.eventId();
         });
@@ -191,15 +191,15 @@ public class BookingService {
                 Dao.Waitlist.setStatus(c, entryId, WaitStatus.ACCEPTED, w.offerExpiresAt());
                 long id = Dao.Reservations.insert(c, userId, e.id());
                 ReservationDTO res = Dao.Reservations.find(c, id).orElseThrow();
-                Dao.Notifications.insert(c, userId, e.id(), "OFFER_ACCEPTED", "Offre acceptee",
-                        "Votre reservation " + res.reference() + " pour \"" + e.title() + "\" est confirmee.");
+                Dao.Notifications.insert(c, userId, e.id(), "OFFER_ACCEPTED", "Offre acceptée",
+                        "Votre réservation " + res.reference() + " pour \"" + e.title() + "\" est confirmée.");
                 return res;
             });
         } catch (BusinessException ex) {
             if (BusinessException.OFFER_EXPIRED.equals(ex.getCode())) expireOffers(); // libere la place sans attendre le job
             throw ex;
         }
-        log.info("[BOOK] offre {} acceptee -> reservation {}", entryId, r.reference());
+        log.info("[BOOK] offre {} acceptée -> réservation {}", entryId, r.reference());
         after(eventHolder[0]);
         return r;
     }
@@ -235,7 +235,7 @@ public class BookingService {
             LocalDateTime expires = LocalDateTime.now().plus(offerDuration);
             Dao.Waitlist.setStatus(c, w.id(), WaitStatus.OFFERED, expires);
             Dao.Notifications.insert(c, w.userId(), eventId, "WAITLIST_OFFER", "Une place est disponible !",
-                    "Une place s'est liberee pour \"" + e.title() + "\". Acceptez avant " + expires.format(HOUR) + ".");
+                    "Une place s'est libérée pour \"" + e.title() + "\". Acceptez avant " + expires.format(HOUR) + ".");
             log.info("[WAITLIST] offre envoyee a user={} (event={}) expire a {}", w.userId(), eventId, expires.format(HOUR));
             free--;
         }
@@ -253,14 +253,14 @@ public class BookingService {
                         || !w.offerExpiresAt().isBefore(LocalDateTime.now())) return null; // deja traitee
                 Dao.Waitlist.setStatus(c, w.id(), WaitStatus.EXPIRED, w.offerExpiresAt());
                 Dao.Events.release(c, e.id());
-                Dao.Notifications.insert(c, w.userId(), e.id(), "OFFER_EXPIRED", "Offre expiree",
-                        "Votre offre pour \"" + e.title() + "\" a expire : la place est proposee a la personne suivante.");
+                Dao.Notifications.insert(c, w.userId(), e.id(), "OFFER_EXPIRED", "Offre expirée",
+                        "Votre offre pour \"" + e.title() + "\" a expire : la place est proposée à la personne suivante.");
                 processWaitlist(c, e.id());
                 return e.id();
             });
             if (eventId != null) {
                 count++;
-                log.info("[WAITLIST] offre {} expiree (event={})", row.id(), eventId);
+                log.info("[WAITLIST] offre {} expirée (event={})", row.id(), eventId);
                 after(eventId);
             }
         }
@@ -275,7 +275,7 @@ public class BookingService {
             int count = 0;
             for (ReservationDTO r : Dao.Reservations.dueReminders(c, now, now.plusHours(hours))) {
                 EventDTO e = Dao.Events.find(c, r.eventId()).orElseThrow();
-                Dao.Notifications.insert(c, r.userId(), e.id(), "REMINDER", "Rappel : evenement imminent",
+                Dao.Notifications.insert(c, r.userId(), e.id(), "REMINDER", "Rappel : événement imminent",
                         "\"" + e.title() + "\" commence le " + e.startsAt().format(DATE) + " (" + e.location() + ").");
                 Dao.Reservations.markReminded(c, r.id());
                 touched.add(e.id());
@@ -283,7 +283,7 @@ public class BookingService {
             }
             return count;
         });
-        if (n > 0) log.info("[REMINDER] {} rappel(s) cree(s)", n);
+        if (n > 0) log.info("[REMINDER] {} rappel(s) créé(s)", n);
         return n;
     }
 
@@ -303,24 +303,24 @@ public class BookingService {
     // ----------------------------------------------------------- administration
     private static void validate(EventDTO e) throws BusinessException {
         if (e == null || e.title() == null || e.title().isBlank() || e.title().length() > 120)
-            throw new BusinessException(BusinessException.INVALID, "Titre obligatoire (120 caracteres max).");
+            throw new BusinessException(BusinessException.INVALID, "Titre obligatoire (120 caractères max).");
         if (e.capacity() < 1 || e.capacity() > 100_000)
-            throw new BusinessException(BusinessException.INVALID, "La capacite doit etre un entier positif.");
+            throw new BusinessException(BusinessException.INVALID, "La capacité doit être un entier positif.");
         if (e.startsAt() == null)
             throw new BusinessException(BusinessException.INVALID, "Date de debut obligatoire.");
         if (e.location() == null || e.location().isBlank())
             throw new BusinessException(BusinessException.INVALID, "Lieu obligatoire.");
         if (e.category() == null || e.category().isBlank())
-            throw new BusinessException(BusinessException.INVALID, "Categorie obligatoire.");
+            throw new BusinessException(BusinessException.INVALID, "Catégorie obligatoire.");
         if (e.description() != null && e.description().length() > 2000)
             throw new BusinessException(BusinessException.INVALID, "Description trop longue.");
     }
 
     private static void requireBookable(EventDTO e) throws BusinessException {
         if (e.status() != EventStatus.PUBLISHED)
-            throw new BusinessException(BusinessException.NOT_AVAILABLE, "Cet evenement n'est pas ouvert aux reservations.");
+            throw new BusinessException(BusinessException.NOT_AVAILABLE, "Cet événement n'est pas ouvert aux réservations.");
         if (e.startsAt().isBefore(LocalDateTime.now()))
-            throw new BusinessException(BusinessException.NOT_AVAILABLE, "Cet evenement a deja commence.");
+            throw new BusinessException(BusinessException.NOT_AVAILABLE, "Cet événement a déjà commence.");
     }
 
     public EventDTO createEvent(EventDTO e) throws BusinessException {
@@ -331,7 +331,7 @@ public class BookingService {
                     e.location().trim(), e.startsAt(), e.capacity(), 0, st));
             return Dao.Events.find(c, id).orElseThrow();
         });
-        log.info("[ADMIN] evenement cree id={} \"{}\" capacite={}", created.id(), created.title(), created.capacity());
+        log.info("[ADMIN] événement créé id={} \"{}\" capacité={}", created.id(), created.title(), created.capacity());
         after(created.id());
         return created;
     }
@@ -341,10 +341,10 @@ public class BookingService {
         EventDTO updated = db.tx(c -> {
             EventDTO cur = Dao.Events.lock(c, e.id());
             if (cur.status() == EventStatus.CANCELLED)
-                throw new BusinessException(BusinessException.INVALID, "Un evenement annule ne peut pas etre modifie.");
+                throw new BusinessException(BusinessException.INVALID, "Un événement annulé ne peut pas être modifié.");
             if (e.capacity() < cur.reserved())
                 throw new BusinessException(BusinessException.INVALID,
-                        "Capacite inferieure au nombre de places deja reservees (" + cur.reserved() + ").");
+                        "Capacité inférieure au nombre de places déjà réservées (" + cur.reserved() + ").");
             Dao.Events.update(c, e);
             processWaitlist(c, e.id()); // capacite augmentee -> offres aux inscrits en attente
             return Dao.Events.find(c, e.id()).orElseThrow();
@@ -357,19 +357,19 @@ public class BookingService {
         EventDTO result = db.tx(c -> {
             EventDTO cur = Dao.Events.lock(c, eventId);
             if (cur.status() == EventStatus.CANCELLED)
-                throw new BusinessException(BusinessException.INVALID, "Evenement deja annule.");
+                throw new BusinessException(BusinessException.INVALID, "Événement déjà annulé.");
             if (status == EventStatus.DRAFT && cur.reserved() > 0)
-                throw new BusinessException(BusinessException.INVALID, "Impossible de depublier un evenement ayant des reservations.");
+                throw new BusinessException(BusinessException.INVALID, "Impossible de depublier un événement ayant des réservations.");
             if (status == EventStatus.CANCELLED) {
                 for (ReservationDTO r : Dao.Reservations.activeByEvent(c, eventId)) {
                     Dao.Reservations.cancel(c, r.id());
-                    Dao.Notifications.insert(c, r.userId(), eventId, "EVENT_CANCELLED", "Evenement annule",
-                            "\"" + cur.title() + "\" a ete annule par l'organisateur.");
+                    Dao.Notifications.insert(c, r.userId(), eventId, "EVENT_CANCELLED", "Événement annulé",
+                            "\"" + cur.title() + "\" a été annulé par l'organisateur.");
                 }
                 for (Dao.Waitlist.Row w : Dao.Waitlist.openEntries(c, eventId)) {
                     Dao.Waitlist.setStatus(c, w.id(), WaitStatus.EXPIRED, w.offerExpiresAt());
-                    Dao.Notifications.insert(c, w.userId(), eventId, "EVENT_CANCELLED", "Evenement annule",
-                            "\"" + cur.title() + "\" a ete annule par l'organisateur.");
+                    Dao.Notifications.insert(c, w.userId(), eventId, "EVENT_CANCELLED", "Événement annulé",
+                            "\"" + cur.title() + "\" a été annulé par l'organisateur.");
                 }
                 Dao.Events.setStatus(c, eventId, status, true);
             } else {
@@ -377,7 +377,7 @@ public class BookingService {
             }
             return Dao.Events.find(c, eventId).orElseThrow();
         });
-        log.info("[ADMIN] evenement {} -> {}", eventId, status);
+        log.info("[ADMIN] événement {} -> {}", eventId, status);
         after(eventId);
         return result;
     }
