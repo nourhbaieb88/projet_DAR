@@ -1,0 +1,25 @@
+[JNDI] InitialContext factory=ActiveMQInitialContextFactory provider=failover:(tcp://127.0.0.1:61616)
+[JNDI] lookup('ConnectionFactory') OK -> ActiveMQConnectionFactory
+[JNDI] lookup('EventsTopic') OK -> topic eventmaster.events
+[JNDI] lookup('NotificationsQueue') OK -> queue eventmaster.notifications
+[RMI] Registry démarré sur le port 1099
+[RMI] Service 'EventMasterService' publié (rebind) - en attente de clients...
+[RMI] login(admin@eventmaster.local) role=ADMIN
+[RMI] createEvent(admin=Administrateur, title=Soirée Demo EventMaster)
+[RMI] réserve(user=Alice Martin, event=6)
+[BOOK] réservation EM-KACQ3ELC confirmée (user=2, event=6)
+[JMS] PUBLISH Queue user=2 type=RESERVATION_CONFIRMED
+[RMI] réserve(user=Bob Durand, event=6)
+[BOOK] réservation EM-492YWRTR confirmée (user=3, event=6)
+[JMS] PUBLISH Queue user=3 type=RESERVATION_CONFIRMED
+[RMI] réserve(user=Carol Ben Salah, event=6)
+[RMI] réserve refuse : Événement complet : vous pouvez rejoindre la liste d'attente. (EVENT_FULL)
+[RMI] joinWaitlist(user=Carol Ben Salah, event=6)
+[BOOK] user=4 inscrit en liste d'attente (event=6, position=1)
+[RMI] cancelReservation(user=Alice Martin, réservation=1)
+[WAITLIST] offre envoyée à user=4 (event=6) expire à 21:42:24
+[BOOK] réservation 1 annulée (event=6)
+[JMS] PUBLISH Queue user=4 type=WAITLIST_OFFER
+[RMI] acceptOffer(user=Carol Ben Salah, entry=1)
+[BOOK] offre 1 acceptée -> réservation EM-42H8G3VR
+[JMS] PUBLISH Queue user=4 type=OFFER_ACCEPTED

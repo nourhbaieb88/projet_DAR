@@ -239,6 +239,19 @@ class BookingServiceTest {
     }
 
     @Test
+    void reminderIsSentOnceBeforeTheEvent() throws Exception {
+        long a = TestSupport.user(auth, "Alice");
+        EventDTO soon = booking.createEvent(new EventDTO(0, "Bientot", "", "Test", "Sfax",
+                java.time.LocalDateTime.now().plusHours(3), 5, 0, com.eventmaster.common.dto.Enums.EventStatus.PUBLISHED));
+        EventDTO later = TestSupport.event(booking, "Dans trois jours", 5);
+        booking.reserve(a, soon.id());
+        booking.reserve(a, later.id());
+        assertEquals(1, booking.sendReminders(24), "seul l'evenement imminent declenche un rappel");
+        assertEquals(0, booking.sendReminders(24), "le rappel n'est envoye qu'une fois");
+        assertTrue(booking.myNotifications(a).stream().anyMatch(n -> n.type().equals("REMINDER")));
+    }
+
+    @Test
     void searchAndFilter() throws Exception {
         TestSupport.event(booking, "Concert Rock", 5);
         booking.createEvent(new EventDTO(0, "Atelier Java", "", "Atelier", "Salle 1",

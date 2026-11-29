@@ -12,10 +12,10 @@ import javafx.util.Duration;
 import java.time.LocalDateTime;
 
 /**
- * Mode demonstration ( --demo ) : ouvre 4 vraies fenetres clientes (administrateur + Alice, Bob, Carol)
+ * Mode démonstration ( --demo ) : ouvre 4 vraies fenetres clientes (administrateur + Alice, Bob, Carol)
  * et rejoue le scenario du cahier des charges en pilotant l'interface reelle (memes boutons, memes appels
  * RMI, memes notifications JMS). Aucun resultat n'est simule : tout passe par le serveur.
- * Prerequis : serveur demarre sur une base vierge (comptes de demonstration crees au premier lancement).
+ * Prerequis : serveur demarre sur une base vierge (comptes de démonstration crees au premier lancement).
  */
 public class DemoRunner {
     static final String TITLE = "Soirée Demo EventMaster";
@@ -41,6 +41,7 @@ public class DemoRunner {
         backdrop.setHeight(b.getHeight());
         backdrop.setScene(new javafx.scene.Scene(new javafx.scene.layout.Pane(), b.getWidth(), b.getHeight(),
                 javafx.scene.paint.Color.web("#111827")));
+        backdrop.setAlwaysOnTop(true);
         backdrop.show();
         double w = b.getWidth() / 2, h = b.getHeight() / 2;
         ClientWindow admin = window(primary, b.getMinX(), b.getMinY(), w, h);
@@ -52,7 +53,7 @@ public class DemoRunner {
         at(3500, () -> admin.main().showTab("Administration"));
         at(4500, () -> admin.main().adminTab.fillAndCreate(TITLE, "Conférence", "Salle B12 - Faculté des Sciences de Sfax",
                 LocalDateTime.now().plusDays(3).withHour(18).withMinute(0), 2,
-                "Événement de demonstration : 2 places seulement."));
+                "Événement de démonstration : 2 places seulement."));
 
         at(7000, () -> alice.login().autoLogin("alice@eventmaster.local", "Demo2026!"));
         at(7600, () -> bob.login().autoLogin("bob@eventmaster.local", "Demo2026!"));
@@ -86,6 +87,7 @@ public class DemoRunner {
         stage.setWidth(w);
         stage.setHeight(h);
         ClientWindow cw = new ClientWindow(stage, config);
+        stage.setAlwaysOnTop(true); // la demo reste visible meme si une autre application prend le focus
         cw.showLogin();
         stage.setX(x);
         stage.setY(y);

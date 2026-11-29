@@ -1,0 +1,16 @@
+s1|Bonjour. Voici EventMaster, une plateforme distribuée de réservation d'événements. Quand deux personnes veulent la dernière place, une seule doit l'obtenir. Et si l'événement est complet, une liste d'attente équitable propose la place, avec un délai, à la personne suivante, qui est prévenue en direct.
+s2|Voici l'architecture. Plusieurs clients JavaFX appellent le serveur par Java RMI : le client retrouve le service dans le Registry, puis réserve, annule ou accepte une offre, de façon synchrone. Le serveur applique les règles métier dans une transaction JDBC sur la base H2, avec un verrou sur l'événement : c'est ce qui empêche la sur-réservation. Une fois la transaction validée, il publie un message JMS sur le broker ActiveMQ : un Topic pour les annonces publiques, une Queue pour les notifications privées. Les clients les reçoivent de façon asynchrone, grâce à un listener. Enfin, JNDI sert d'annuaire : serveur et clients y retrouvent la ConnectionFactory et les destinations, sans nom physique dans le code.
+d1|Démonstration réelle : l'administrateur se connecte,
+d2|et crée un événement de deux places seulement.
+d3|Alice, Bob et Carol se connectent, chacun dans son propre client.
+d4|Alice réserve : appel RMI et transaction en base.
+d5|Bob réserve à son tour : l'événement est complet.
+d6|Carol essaie de réserver : refus, plus de place.
+d7|Elle rejoint la liste d'attente, en position un.
+d8|Alice annule sa réservation.
+d9|Le serveur libère la place dans une transaction, puis publie un message JMS : Carol reçoit l'offre en direct, avec un compte à rebours.
+d10|Elle accepte avant l'expiration : sa réservation est confirmée.
+d11|Les notifications sont aussi conservées en base.
+d12|Côté administrateur : participants, liste d'attente, puis statistiques de fréquentation.
+s3|Les preuves sont réelles. Vingt-trois tests automatiques passent, dont vingt clients qui se disputent une seule place : une seule réservation est confirmée. À droite, le journal du serveur : lookup JNDI, appels RMI et publications JMS de la démonstration. Si le broker s'arrête, les notifications restent en base et sont republiées à son retour.
+s4|En résumé : RMI pour les appels distants, JMS pour les notifications asynchrones, JNDI pour l'annuaire, JDBC pour la persistance transactionnelle, et JavaFX pour l'interface. La valeur ajoutée : réservation concurrente sécurisée, liste d'attente avec offre expirante, notifications en direct et statistiques. Merci.

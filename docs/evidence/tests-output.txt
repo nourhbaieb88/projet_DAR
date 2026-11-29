@@ -1,0 +1,318 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] EventMaster - common (interfaces RMI, DTO)                         [jar]
+[INFO] EventMaster - messaging (JNDI + JMS)                               [jar]
+[INFO] EventMaster - server (RMI, JDBC, JMS producer)                     [jar]
+[INFO] 
+[INFO] -----------------< com.eventmaster:eventmaster-common >-----------------
+[INFO] Building EventMaster - common (interfaces RMI, DTO) 1.0.0          [1/3]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.4.0:resources (default-resources) @ eventmaster-common ---
+[INFO] skip non existing resourceDirectory C:\Users\MSI\Desktop\EventMaster\common\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.11.0:compile (default-compile) @ eventmaster-common ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- resources:3.4.0:testResources (default-testResources) @ eventmaster-common ---
+[INFO] skip non existing resourceDirectory C:\Users\MSI\Desktop\EventMaster\common\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.11.0:testCompile (default-testCompile) @ eventmaster-common ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ eventmaster-common ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] ---------------< com.eventmaster:eventmaster-messaging >----------------
+[INFO] Building EventMaster - messaging (JNDI + JMS) 1.0.0                [2/3]
+[INFO]   from C:\Users\MSI\Desktop\EventMaster\messaging\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.4.0:resources (default-resources) @ eventmaster-messaging ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.11.0:compile (default-compile) @ eventmaster-messaging ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- resources:3.4.0:testResources (default-testResources) @ eventmaster-messaging ---
+[INFO] skip non existing resourceDirectory C:\Users\MSI\Desktop\EventMaster\messaging\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.11.0:testCompile (default-testCompile) @ eventmaster-messaging ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ eventmaster-messaging ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] -----------------< com.eventmaster:eventmaster-server >-----------------
+[INFO] Building EventMaster - server (RMI, JDBC, JMS producer) 1.0.0      [3/3]
+[INFO]   from C:\Users\MSI\Desktop\EventMaster\server\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.4.0:resources (default-resources) @ eventmaster-server ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.11.0:compile (default-compile) @ eventmaster-server ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- resources:3.4.0:testResources (default-testResources) @ eventmaster-server ---
+[INFO] skip non existing resourceDirectory C:\Users\MSI\Desktop\EventMaster\server\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.11.0:testCompile (default-testCompile) @ eventmaster-server ---
+[INFO] Changes detected - recompiling the module! :source
+[INFO] Compiling 3 source files with javac [debug release 17] to target\test-classes
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ eventmaster-server ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.eventmaster.server.BookingServiceTest
+[main] INFO com.eventmaster.server.db.Database - [DB] Schema initialise (jdbc:h2:mem:t26b98ba4b3394b379acabdc8fd795205)
+[main] INFO com.eventmaster.server.service.BookingService - [ADMIN] événement créé id=1 "Expiration" capacité=1
+[main] INFO com.eventmaster.server.service.BookingService - [BOOK] réservation EM-JL4GBSE8 confirmée (user=1, event=1)
+[main] INFO com.eventmaster.server.service.BookingService - [BOOK] user=2 inscrit en liste d'attente (event=1, position=1)
+[main] INFO com.eventmaster.server.service.BookingService - [BOOK] user=3 inscrit en liste d'attente (event=1, position=2)
+[main] INFO com.eventmaster.server.service.BookingService - [WAITLIST] offre envoyée à user=2 (event=1) expire à 21:46:20
+[main] INFO com.eventmaster.server.service.BookingService - [BOOK] réservation 1 annulée (event=1)
+[main] INFO com.eventmaster.server.service.BookingService - [WAITLIST] offre envoyée à user=3 (event=1) expire à 21:46:21
+[main] INFO com.eventmaster.server.service.BookingService - [WAITLIST] offre 1 expirée (event=1)
+[main] INFO com.eventmaster.server.db.Database - [DB] Schema initialise (jdbc:h2:mem:t161e6b30ecb34d5787febceacdb1cb51)
+[main] INFO com.eventmaster.server.service.BookingService - [ADMIN] événement créé id=1 "Concert Rock" capacité=5
+[main] INFO com.eventmaster.server.service.BookingService - [ADMIN] événement créé id=2 "Atelier Java" capacité=10
+[main] INFO com.eventmaster.server.db.Database - [DB] Schema initialise (jdbc:h2:mem:t93860b1c276e4504bd2b2f969d678767)
+[main] INFO com.eventmaster.server.service.BookingService - [ADMIN] événement créé id=1 "Annule" capacité=1
+[main] INFO com.eventmaster.server.service.BookingService - [BOOK] réservation EM-K3MBCXTM confirmée (user=1, event=1)
+[main] INFO com.eventmaster.server.service.BookingService - [BOOK] user=2 inscrit en liste d'attente (event=1, position=1)
+[main] INFO com.eventmaster.server.service.BookingService - [ADMIN] événement 1 -> CANCELLED
+[main] INFO com.eventmaster.server.db.Database - [DB] Schema initialise (jdbc:h2:mem:t7498ff9888ba4d32925c0976d8339de1)
+[main] INFO com.eventmaster.server.service.BookingService - [ADMIN] événement créé id=1 "Stats" capacité=2
+[main] INFO com.eventmaster.server.service.BookingService - [BOOK] réservation EM-3YX92EAA confirmée (user=1, event=1)
+[main] INFO com.eventmaster.server.service.BookingService - [BOOK] réservation EM-3HDWFU7E confirmée (user=2, event=1)
+[main] INFO com.eventmaster.server.service.BookingService - [BOOK] réservation 2 annulée (event=1)
+[main] INFO com.eventmaster.server.db.Database - [DB] Schema initialise (jdbc:h2:mem:t98078f05003a4f40a58a7645bf79a65b)
+[main] INFO com.eventmaster.server.service.BookingService - [ADMIN] événement créé id=1 "Bientot" capacité=5
+[main] INFO com.eventmaster.server.service.BookingService - [ADMIN] événement créé id=2 "Dans trois jours" capacité=5
+[main] INFO com.eventmaster.server.service.BookingService - [BOOK] réservation EM-FRHJTQYV confirmée (user=1, event=1)
+[main] INFO com.eventmaster.server.service.BookingService - [BOOK] réservation EM-8DVBKBD3 confirmée (user=1, event=2)
+[main] INFO com.eventmaster.server.service.BookingService - [REMINDER] 1 rappel(s) créé(s)
+[main] INFO com.eventmaster.server.db.Database - [DB] Schema initialise (jdbc:h2:mem:t05c0a8fca34e4261af68ced9ad47af91)
+[main] INFO com.eventmaster.server.service.BookingService - [ADMIN] événement créé id=1 "Annulation" capacité=2
+[main] INFO com.eventmaster.server.service.BookingService - [BOOK] réservation EM-RSMYKWTK confirmée (user=1, event=1)
+[main] INFO com.eventmaster.server.service.BookingService - [BOOK] réservation 1 annulée (event=1)
+[main] INFO com.eventmaster.server.db.Database - [DB] Schema initialise (jdbc:h2:mem:te48294886446446886d7e05d1b4bcebf)
+[main] INFO com.eventmaster.server.service.BookingService - [ADMIN] événement créé id=1 "Derniere place" capacité=1
+[pool-2-thread-19] INFO com.eventmaster.server.service.BookingService - [BOOK] réservation EM-SFXV2DPQ confirmée (user=19, event=1)
+[main] INFO com.eventmaster.server.db.Database - [DB] Schema initialise (jdbc:h2:mem:t9671ed7457514fbfa53a4900e659750e)
+[main] INFO com.eventmaster.server.service.BookingService - [ADMIN] événement créé id=1 "Capacite 5" capacité=5
+[pool-3-thread-6] INFO com.eventmaster.server.service.BookingService - [BOOK] réservation EM-ABJZNXAB confirmée (user=6, event=1)
+[pool-3-thread-1] INFO com.eventmaster.server.service.BookingService - [BOOK] réservation EM-VKBEEWNJ confirmée (user=1, event=1)
+[pool-3-thread-16] INFO com.eventmaster.server.service.BookingService - [BOOK] réservation EM-3J5TG2XG confirmée (user=16, event=1)
+[pool-3-thread-6] INFO com.eventmaster.server.service.BookingService - [BOOK] réservation EM-QD9BQVXK confirmée (user=17, event=1)
+[pool-3-thread-1] INFO com.eventmaster.server.service.BookingService - [BOOK] réservation EM-QRRGJ2XU confirmée (user=18, event=1)
+[main] INFO com.eventmaster.server.db.Database - [DB] Schema initialise (jdbc:h2:mem:tc261ad4cf46a46d0a7a318c054be9db6)
+[main] INFO com.eventmaster.server.service.BookingService - [ADMIN] événement créé id=1 "Validation" capacité=3
+[main] INFO com.eventmaster.server.service.BookingService - [BOOK] réservation EM-Q3EQ83GD confirmée (user=1, event=1)
+[main] INFO com.eventmaster.server.db.Database - [DB] Schema initialise (jdbc:h2:mem:t3f43a1ad7dad42bd9f3136bf8fb72898)
+[main] INFO com.eventmaster.server.service.BookingService - [ADMIN] événement créé id=1 "Scenario" capacité=2
+[main] INFO com.eventmaster.server.service.BookingService - [BOOK] réservation EM-Y7RY98C8 confirmée (user=1, event=1)
+[main] INFO com.eventmaster.server.service.BookingService - [BOOK] réservation EM-GHJBXVFW confirmée (user=2, event=1)
+[main] INFO com.eventmaster.server.service.BookingService - [BOOK] user=3 inscrit en liste d'attente (event=1, position=1)
+[main] INFO com.eventmaster.server.service.BookingService - [BOOK] user=4 inscrit en liste d'attente (event=1, position=2)
+[main] INFO com.eventmaster.server.service.BookingService - [WAITLIST] offre envoyée à user=3 (event=1) expire à 21:46:24
+[main] INFO com.eventmaster.server.service.BookingService - [BOOK] réservation 1 annulée (event=1)
+[main] INFO com.eventmaster.server.service.BookingService - [BOOK] offre 1 acceptée -> réservation EM-89LA3VN2
+[main] INFO com.eventmaster.server.db.Database - [DB] Schema initialise (jdbc:h2:mem:ta7b87f9fa3284469a201447a6ba4b224)
+[main] INFO com.eventmaster.server.service.BookingService - [ADMIN] événement créé id=1 "Libre" capacité=3
+[main] INFO com.eventmaster.server.db.Database - [DB] Schema initialise (jdbc:h2:mem:t3b5849f39d294de88aeb59f468ed560f)
+[main] INFO com.eventmaster.server.service.BookingService - [ADMIN] événement créé id=1 "Droits" capacité=2
+[main] INFO com.eventmaster.server.service.BookingService - [BOOK] réservation EM-TJ8GSJAY confirmée (user=1, event=1)
+[main] INFO com.eventmaster.server.db.Database - [DB] Schema initialise (jdbc:h2:mem:tb0915f83bafb4c7eaebfbdad46ead0c2)
+[main] INFO com.eventmaster.server.service.BookingService - [ADMIN] événement créé id=1 "Doublon" capacité=5
+[main] INFO com.eventmaster.server.service.BookingService - [BOOK] réservation EM-YWRWJVED confirmée (user=1, event=1)
+[main] INFO com.eventmaster.server.db.Database - [DB] Schema initialise (jdbc:h2:mem:tc8efbdedd39b4046b82c4809890fe61f)
+[main] INFO com.eventmaster.server.service.BookingService - [ADMIN] événement créé id=1 "Extension" capacité=1
+[main] INFO com.eventmaster.server.service.BookingService - [BOOK] réservation EM-Y2849XUT confirmée (user=1, event=1)
+[main] INFO com.eventmaster.server.service.BookingService - [BOOK] user=2 inscrit en liste d'attente (event=1, position=1)
+[main] INFO com.eventmaster.server.service.BookingService - [WAITLIST] offre envoyée à user=2 (event=1) expire à 21:46:24
+[main] INFO com.eventmaster.server.db.Database - [DB] Schema initialise (jdbc:h2:mem:ta6dd2091f8b842ec9d19501fc111f1a6)
+[main] INFO com.eventmaster.server.service.BookingService - [ADMIN] événement créé id=1 "Concert" capacité=5
+[main] INFO com.eventmaster.server.service.BookingService - [BOOK] réservation EM-LML3PPE8 confirmée (user=1, event=1)
+[main] INFO com.eventmaster.server.db.Database - [DB] Schema initialise (jdbc:h2:mem:td2811c443b2141fbb04183f7ca9ed5c0)
+[main] INFO com.eventmaster.server.db.Database - [DB] Schema initialise (jdbc:h2:mem:t109dc92216d847d1b4df4a8b6732f342)
+[main] INFO com.eventmaster.server.service.BookingService - [ADMIN] événement créé id=1 "Refus" capacité=1
+[main] INFO com.eventmaster.server.service.BookingService - [BOOK] réservation EM-NK2NJ4S4 confirmée (user=1, event=1)
+[main] INFO com.eventmaster.server.service.BookingService - [BOOK] user=2 inscrit en liste d'attente (event=1, position=1)
+[main] INFO com.eventmaster.server.service.BookingService - [BOOK] user=3 inscrit en liste d'attente (event=1, position=2)
+[main] INFO com.eventmaster.server.service.BookingService - [WAITLIST] offre envoyée à user=2 (event=1) expire à 21:46:25
+[main] INFO com.eventmaster.server.service.BookingService - [BOOK] réservation 1 annulée (event=1)
+[main] INFO com.eventmaster.server.service.BookingService - [WAITLIST] offre envoyée à user=3 (event=1) expire à 21:46:25
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.400 s -- in com.eventmaster.server.BookingServiceTest
+[INFO] Running com.eventmaster.server.RmiJmsIntegrationTest
+[main] INFO org.apache.activemq.broker.BrokerService - Using Persistence Adapter: MemoryPersistenceAdapter
+[main] INFO org.apache.activemq.broker.BrokerService - Starting Persistence Adapter: MemoryPersistenceAdapter
+[main] INFO org.apache.activemq.broker.BrokerService - Starting Temp Data Store
+[main] INFO org.apache.activemq.broker.BrokerService - Starting Job Scheduler Store
+[main] INFO org.apache.activemq.broker.BrokerService - Persistence Adapter successfully started
+[main] INFO org.apache.activemq.broker.BrokerService - Apache ActiveMQ 5.19.1 (test-781371521915600, ID:DESKTOP-1HLNQ9K-61653-1795985184386-0:1) is starting
+[main] INFO org.apache.activemq.transport.TransportServerThreadSupport - Listening for connections at: tcp://127.0.0.1:61652
+[main] INFO org.apache.activemq.broker.TransportConnector - Connector tcp://127.0.0.1:61652 started
+[main] INFO org.apache.activemq.broker.BrokerService - Apache ActiveMQ 5.19.1 (test-781371521915600, ID:DESKTOP-1HLNQ9K-61653-1795985184386-0:1) started
+[main] INFO org.apache.activemq.broker.BrokerService - For help or more information please see: http://activemq.apache.org
+[main] INFO com.eventmaster.server.db.Database - [DB] Schema initialise (jdbc:h2:mem:tc97575a0a89b440fb2bb87fbf2aadd5d)
+[main] INFO org.apache.activemq.broker.BrokerService - Using Persistence Adapter: MemoryPersistenceAdapter
+[main] INFO org.apache.activemq.broker.BrokerService - Starting Persistence Adapter: MemoryPersistenceAdapter
+[main] INFO org.apache.activemq.broker.BrokerService - Starting Temp Data Store
+[main] INFO org.apache.activemq.broker.BrokerService - Starting Job Scheduler Store
+[main] INFO org.apache.activemq.broker.BrokerService - Persistence Adapter successfully started
+[main] INFO org.apache.activemq.broker.BrokerService - Apache ActiveMQ 5.19.1 (t-781371998747400, ID:DESKTOP-1HLNQ9K-61653-1795985184386-0:2) is starting
+[main] INFO org.apache.activemq.transport.TransportServerThreadSupport - Listening for connections at: tcp://127.0.0.1:61658
+[main] INFO org.apache.activemq.broker.TransportConnector - Connector tcp://127.0.0.1:61658 started
+[main] INFO org.apache.activemq.broker.BrokerService - Apache ActiveMQ 5.19.1 (t-781371998747400, ID:DESKTOP-1HLNQ9K-61653-1795985184386-0:2) started
+[main] INFO org.apache.activemq.broker.BrokerService - For help or more information please see: http://activemq.apache.org
+[main] INFO com.eventmaster.server.db.Database - [DB] Schema initialise (jdbc:h2:mem:teeb9c945d919421e98ba0f4e895ee64b)
+[main] INFO com.eventmaster.server.service.BookingService - [ADMIN] événement créé id=1 "Outbox" capacité=3
+[main] INFO org.apache.activemq.broker.BrokerService - Apache ActiveMQ 5.19.1 (t-781371998747400, ID:DESKTOP-1HLNQ9K-61653-1795985184386-0:2) is shutting down
+[main] INFO org.apache.activemq.broker.TransportConnector - Connector tcp://127.0.0.1:61658 stopped
+[main] INFO org.apache.activemq.broker.BrokerService - Apache ActiveMQ 5.19.1 (t-781371998747400, ID:DESKTOP-1HLNQ9K-61653-1795985184386-0:2) uptime 0.053 seconds
+[main] INFO org.apache.activemq.broker.BrokerService - Apache ActiveMQ 5.19.1 (t-781371998747400, ID:DESKTOP-1HLNQ9K-61653-1795985184386-0:2) is shutdown
+[main] INFO com.eventmaster.server.service.BookingService - [BOOK] réservation EM-7G6CMZYL confirmée (user=1, event=1)
+[main] INFO com.eventmaster.messaging.JndiResources - [JNDI] InitialContext factory=org.apache.activemq.jndi.ActiveMQInitialContextFactory provider=failover:(tcp://127.0.0.1:61658)?timeout=3000&maxReconnectAttempts=1&startupMaxReconnectAttempts=1&initialReconnectDelay=300
+[main] INFO com.eventmaster.messaging.JndiResources - [JNDI] lookup('ConnectionFactory') OK -> ActiveMQConnectionFactory
+[main] INFO com.eventmaster.messaging.JndiResources - [JNDI] lookup('EventsTopic') OK -> topic eventmaster.events
+[main] INFO com.eventmaster.messaging.JndiResources - [JNDI] lookup('NotificationsQueue') OK -> queue eventmaster.notifications
+[ActiveMQ Task-1] ERROR org.apache.activemq.transport.failover.FailoverTransport - Failed to connect to [tcp://127.0.0.1:61658] after: 1 attempt(s)
+[main] WARN com.eventmaster.server.service.NotificationDispatcher - [JMS] broker indisponible : 1 notification(s) conservee(s) en base, reprise automatique
+[main] INFO org.apache.activemq.broker.BrokerService - Using Persistence Adapter: MemoryPersistenceAdapter
+[main] INFO org.apache.activemq.broker.BrokerService - Starting Persistence Adapter: MemoryPersistenceAdapter
+[main] INFO org.apache.activemq.broker.BrokerService - Starting Temp Data Store
+[main] INFO org.apache.activemq.broker.BrokerService - Starting Job Scheduler Store
+[main] INFO org.apache.activemq.broker.BrokerService - Persistence Adapter successfully started
+[main] INFO org.apache.activemq.broker.BrokerService - Apache ActiveMQ 5.19.1 (t-781372230050200, ID:DESKTOP-1HLNQ9K-61653-1795985184386-0:3) is starting
+[main] INFO org.apache.activemq.transport.TransportServerThreadSupport - Listening for connections at: tcp://127.0.0.1:61658
+[main] INFO org.apache.activemq.broker.TransportConnector - Connector tcp://127.0.0.1:61658 started
+[main] INFO org.apache.activemq.broker.BrokerService - Apache ActiveMQ 5.19.1 (t-781372230050200, ID:DESKTOP-1HLNQ9K-61653-1795985184386-0:3) started
+[main] INFO org.apache.activemq.broker.BrokerService - For help or more information please see: http://activemq.apache.org
+[jms-subscriber-1] INFO com.eventmaster.messaging.JndiResources - [JNDI] InitialContext factory=org.apache.activemq.jndi.ActiveMQInitialContextFactory provider=failover:(tcp://127.0.0.1:61658)?maxReconnectAttempts=-1&initialReconnectDelay=500&maxReconnectDelay=3000
+[jms-subscriber-1] INFO com.eventmaster.messaging.JndiResources - [JNDI] lookup('ConnectionFactory') OK -> ActiveMQConnectionFactory
+[jms-subscriber-1] INFO com.eventmaster.messaging.JndiResources - [JNDI] lookup('EventsTopic') OK -> topic eventmaster.events
+[jms-subscriber-1] INFO com.eventmaster.messaging.JndiResources - [JNDI] lookup('NotificationsQueue') OK -> queue eventmaster.notifications
+[ActiveMQ Task-1] INFO org.apache.activemq.transport.failover.FailoverTransport - Successfully connected to tcp://127.0.0.1:61658
+[jms-subscriber-1] INFO com.eventmaster.messaging.NotificationSubscriber - [JMS] Consumer abonne : Topic + Queue (userId = 1)
+[ActiveMQ Task-1] INFO org.apache.activemq.transport.failover.FailoverTransport - Successfully connected to tcp://127.0.0.1:61658
+[main] INFO com.eventmaster.messaging.NotificationPublisher - [JMS] Producer connecte au broker
+[main] INFO com.eventmaster.messaging.NotificationPublisher - [JMS] PUBLISH Queue user=1 type=RESERVATION_CONFIRMED msgId=ea5cd9b1-1649-4021-94cf-9a2eaebecd92
+[main] INFO com.eventmaster.server.service.NotificationDispatcher - [JMS] broker de nouveau disponible : 1 notification(s) republiee(s)
+[ActiveMQ Session Task-1] INFO com.eventmaster.messaging.NotificationSubscriber - [JMS] RECEIVE Queue type=RESERVATION_CONFIRMED msgId=ea5cd9b1-1649-4021-94cf-9a2eaebecd92
+[main] INFO org.apache.activemq.broker.BrokerService - Apache ActiveMQ 5.19.1 (t-781372230050200, ID:DESKTOP-1HLNQ9K-61653-1795985184386-0:3) is shutting down
+[main] INFO org.apache.activemq.broker.TransportConnector - Connector tcp://127.0.0.1:61658 stopped
+[main] INFO org.apache.activemq.broker.BrokerService - Apache ActiveMQ 5.19.1 (t-781372230050200, ID:DESKTOP-1HLNQ9K-61653-1795985184386-0:3) uptime 2.549 seconds
+[main] INFO org.apache.activemq.broker.BrokerService - Apache ActiveMQ 5.19.1 (t-781372230050200, ID:DESKTOP-1HLNQ9K-61653-1795985184386-0:3) is shutdown
+[RMI TCP Connection(2)-192.168.1.15] INFO com.eventmaster.server.rmi.EventServiceImpl - [RMI] login(admin@test.local) role=ADMIN
+[RMI TCP Connection(2)-192.168.1.15] INFO com.eventmaster.server.rmi.EventServiceImpl - [RMI] login(alice@test.local) role=USER
+[RMI TCP Connection(2)-192.168.1.15] INFO com.eventmaster.server.rmi.EventServiceImpl - [RMI] login(bob@test.local) role=USER
+[RMI TCP Connection(2)-192.168.1.15] INFO com.eventmaster.server.rmi.EventServiceImpl - [RMI] login(carol@test.local) role=USER
+[jms-subscriber-4] INFO com.eventmaster.messaging.JndiResources - [JNDI] InitialContext factory=org.apache.activemq.jndi.ActiveMQInitialContextFactory provider=failover:(tcp://127.0.0.1:61652)?maxReconnectAttempts=-1&initialReconnectDelay=500&maxReconnectDelay=3000
+[jms-subscriber-4] INFO com.eventmaster.messaging.JndiResources - [JNDI] lookup('ConnectionFactory') OK -> ActiveMQConnectionFactory
+[jms-subscriber-4] INFO com.eventmaster.messaging.JndiResources - [JNDI] lookup('EventsTopic') OK -> topic eventmaster.events
+[jms-subscriber-4] INFO com.eventmaster.messaging.JndiResources - [JNDI] lookup('NotificationsQueue') OK -> queue eventmaster.notifications
+[ActiveMQ Task-1] INFO org.apache.activemq.transport.failover.FailoverTransport - Successfully connected to tcp://127.0.0.1:61652
+[jms-subscriber-4] INFO com.eventmaster.messaging.NotificationSubscriber - [JMS] Consumer abonne : Topic + Queue (userId = 4)
+[RMI TCP Connection(2)-192.168.1.15] INFO com.eventmaster.server.rmi.EventServiceImpl - [RMI] createEvent(admin=Admin, title=Demo 2 places)
+[RMI TCP Connection(2)-192.168.1.15] INFO com.eventmaster.server.service.BookingService - [ADMIN] événement créé id=1 "Demo 2 places" capacité=2
+[jms-dispatcher] INFO com.eventmaster.messaging.JndiResources - [JNDI] InitialContext factory=org.apache.activemq.jndi.ActiveMQInitialContextFactory provider=failover:(tcp://127.0.0.1:61652)?timeout=3000&maxReconnectAttempts=1&startupMaxReconnectAttempts=1&initialReconnectDelay=300
+[jms-dispatcher] INFO com.eventmaster.messaging.JndiResources - [JNDI] lookup('ConnectionFactory') OK -> ActiveMQConnectionFactory
+[jms-dispatcher] INFO com.eventmaster.messaging.JndiResources - [JNDI] lookup('EventsTopic') OK -> topic eventmaster.events
+[jms-dispatcher] INFO com.eventmaster.messaging.JndiResources - [JNDI] lookup('NotificationsQueue') OK -> queue eventmaster.notifications
+[RMI TCP Connection(2)-192.168.1.15] INFO com.eventmaster.server.rmi.EventServiceImpl - [RMI] réserve(user=Alice, event=1)
+[ActiveMQ Task-1] INFO org.apache.activemq.transport.failover.FailoverTransport - Successfully connected to tcp://127.0.0.1:61652
+[RMI TCP Connection(2)-192.168.1.15] INFO com.eventmaster.server.service.BookingService - [BOOK] réservation EM-MAVZQYLL confirmée (user=2, event=1)
+[jms-dispatcher] INFO com.eventmaster.messaging.NotificationPublisher - [JMS] Producer connecte au broker
+[jms-dispatcher] INFO com.eventmaster.messaging.NotificationPublisher - [JMS] PUBLISH Topic event=1 type=AVAILABILITY msgId=7b7c17b5-6274-48ef-b7b0-88b07b0c4c4a
+[jms-dispatcher] INFO com.eventmaster.messaging.NotificationPublisher - [JMS] PUBLISH Queue user=2 type=RESERVATION_CONFIRMED msgId=58be4f9c-1705-4e63-a8af-e8161dd1e734
+[ActiveMQ Session Task-1] INFO com.eventmaster.messaging.NotificationSubscriber - [JMS] RECEIVE Topic type=AVAILABILITY msgId=7b7c17b5-6274-48ef-b7b0-88b07b0c4c4a
+[RMI TCP Connection(2)-192.168.1.15] INFO com.eventmaster.server.rmi.EventServiceImpl - [RMI] réserve(user=Bob, event=1)
+[jms-dispatcher] INFO com.eventmaster.messaging.NotificationPublisher - [JMS] PUBLISH Topic event=1 type=AVAILABILITY msgId=a6615f85-d3ab-49e4-9bce-0a98aabe3285
+[RMI TCP Connection(2)-192.168.1.15] INFO com.eventmaster.server.service.BookingService - [BOOK] réservation EM-8UVS7MCY confirmée (user=3, event=1)
+[ActiveMQ Session Task-1] INFO com.eventmaster.messaging.NotificationSubscriber - [JMS] RECEIVE Topic type=AVAILABILITY msgId=a6615f85-d3ab-49e4-9bce-0a98aabe3285
+[jms-dispatcher] INFO com.eventmaster.messaging.NotificationPublisher - [JMS] PUBLISH Queue user=3 type=RESERVATION_CONFIRMED msgId=fa3004ad-853b-40b9-a6ae-9b6e1b46cf83
+[jms-dispatcher] INFO com.eventmaster.messaging.NotificationPublisher - [JMS] PUBLISH Topic event=1 type=AVAILABILITY msgId=6f685b5f-bc8e-4349-a776-b57d1f74150f
+[ActiveMQ Session Task-1] INFO com.eventmaster.messaging.NotificationSubscriber - [JMS] RECEIVE Topic type=AVAILABILITY msgId=6f685b5f-bc8e-4349-a776-b57d1f74150f
+[RMI TCP Connection(2)-192.168.1.15] INFO com.eventmaster.server.rmi.EventServiceImpl - [RMI] réserve(user=Carol, event=1)
+[RMI TCP Connection(2)-192.168.1.15] INFO com.eventmaster.server.rmi.EventServiceImpl - [RMI] réserve refuse : Événement complet : vous pouvez rejoindre la liste d'attente. (EVENT_FULL)
+[RMI TCP Connection(2)-192.168.1.15] INFO com.eventmaster.server.rmi.EventServiceImpl - [RMI] joinWaitlist(user=Carol, event=1)
+[RMI TCP Connection(2)-192.168.1.15] INFO com.eventmaster.server.service.BookingService - [BOOK] user=4 inscrit en liste d'attente (event=1, position=1)
+[jms-dispatcher] INFO com.eventmaster.messaging.NotificationPublisher - [JMS] PUBLISH Queue user=4 type=WAITLIST_JOINED msgId=0c7e1fa4-2539-4e0e-be10-e2404d261339
+[ActiveMQ Session Task-1] INFO com.eventmaster.messaging.NotificationSubscriber - [JMS] RECEIVE Queue type=WAITLIST_JOINED msgId=0c7e1fa4-2539-4e0e-be10-e2404d261339
+[jms-dispatcher] INFO com.eventmaster.messaging.NotificationPublisher - [JMS] PUBLISH Topic event=1 type=AVAILABILITY msgId=749763f1-74b8-4215-873f-94eea11aba9e
+[ActiveMQ Session Task-1] INFO com.eventmaster.messaging.NotificationSubscriber - [JMS] RECEIVE Topic type=AVAILABILITY msgId=749763f1-74b8-4215-873f-94eea11aba9e
+[RMI TCP Connection(2)-192.168.1.15] INFO com.eventmaster.server.rmi.EventServiceImpl - [RMI] cancelReservation(user=Alice, réservation=1)
+[RMI TCP Connection(2)-192.168.1.15] INFO com.eventmaster.server.service.BookingService - [WAITLIST] offre envoyée à user=4 (event=1) expire à 21:47:00
+[RMI TCP Connection(2)-192.168.1.15] INFO com.eventmaster.server.service.BookingService - [BOOK] réservation 1 annulée (event=1)
+[jms-dispatcher] INFO com.eventmaster.messaging.NotificationPublisher - [JMS] PUBLISH Queue user=2 type=RESERVATION_CANCELLED msgId=0315b51a-9d94-45c0-8f69-b4cb1b6e5ca3
+[jms-dispatcher] INFO com.eventmaster.messaging.NotificationPublisher - [JMS] PUBLISH Queue user=4 type=WAITLIST_OFFER msgId=8fde7ab8-d566-41c0-bb5c-b329a3def080
+[ActiveMQ Session Task-1] INFO com.eventmaster.messaging.NotificationSubscriber - [JMS] RECEIVE Queue type=WAITLIST_OFFER msgId=8fde7ab8-d566-41c0-bb5c-b329a3def080
+[jms-dispatcher] INFO com.eventmaster.messaging.NotificationPublisher - [JMS] PUBLISH Topic event=1 type=AVAILABILITY msgId=72334e61-a583-4597-ad79-a7c6ac0e467d
+[ActiveMQ Session Task-1] INFO com.eventmaster.messaging.NotificationSubscriber - [JMS] RECEIVE Topic type=AVAILABILITY msgId=72334e61-a583-4597-ad79-a7c6ac0e467d
+[RMI TCP Connection(2)-192.168.1.15] INFO com.eventmaster.server.rmi.EventServiceImpl - [RMI] acceptOffer(user=Carol, entry=1)
+[RMI TCP Connection(2)-192.168.1.15] INFO com.eventmaster.server.service.BookingService - [BOOK] offre 1 acceptée -> réservation EM-KCFXTDV8
+[jms-dispatcher] INFO com.eventmaster.messaging.NotificationPublisher - [JMS] PUBLISH Queue user=4 type=OFFER_ACCEPTED msgId=312b0e60-6e0e-4c72-9dc2-a87f1de28637
+[ActiveMQ Session Task-1] INFO com.eventmaster.messaging.NotificationSubscriber - [JMS] RECEIVE Queue type=OFFER_ACCEPTED msgId=312b0e60-6e0e-4c72-9dc2-a87f1de28637
+[jms-dispatcher] INFO com.eventmaster.messaging.NotificationPublisher - [JMS] PUBLISH Topic event=1 type=AVAILABILITY msgId=38755c88-b048-4854-999a-5ffc2a9cf61e
+[ActiveMQ Session Task-1] INFO com.eventmaster.messaging.NotificationSubscriber - [JMS] RECEIVE Topic type=AVAILABILITY msgId=38755c88-b048-4854-999a-5ffc2a9cf61e
+[jms-subscriber-9002] INFO com.eventmaster.messaging.JndiResources - [JNDI] InitialContext factory=org.apache.activemq.jndi.ActiveMQInitialContextFactory provider=failover:(tcp://127.0.0.1:61652)?maxReconnectAttempts=-1&initialReconnectDelay=500&maxReconnectDelay=3000
+[jms-subscriber-9001] INFO com.eventmaster.messaging.JndiResources - [JNDI] InitialContext factory=org.apache.activemq.jndi.ActiveMQInitialContextFactory provider=failover:(tcp://127.0.0.1:61652)?maxReconnectAttempts=-1&initialReconnectDelay=500&maxReconnectDelay=3000
+[jms-subscriber-9002] INFO com.eventmaster.messaging.JndiResources - [JNDI] lookup('ConnectionFactory') OK -> ActiveMQConnectionFactory
+[jms-subscriber-9002] INFO com.eventmaster.messaging.JndiResources - [JNDI] lookup('EventsTopic') OK -> topic eventmaster.events
+[jms-subscriber-9002] INFO com.eventmaster.messaging.JndiResources - [JNDI] lookup('NotificationsQueue') OK -> queue eventmaster.notifications
+[jms-subscriber-9001] INFO com.eventmaster.messaging.JndiResources - [JNDI] lookup('ConnectionFactory') OK -> ActiveMQConnectionFactory
+[jms-subscriber-9001] INFO com.eventmaster.messaging.JndiResources - [JNDI] lookup('EventsTopic') OK -> topic eventmaster.events
+[jms-subscriber-9001] INFO com.eventmaster.messaging.JndiResources - [JNDI] lookup('NotificationsQueue') OK -> queue eventmaster.notifications
+[ActiveMQ Task-1] INFO org.apache.activemq.transport.failover.FailoverTransport - Successfully connected to tcp://127.0.0.1:61652
+[ActiveMQ Task-1] INFO org.apache.activemq.transport.failover.FailoverTransport - Successfully connected to tcp://127.0.0.1:61652
+[jms-subscriber-9002] INFO com.eventmaster.messaging.NotificationSubscriber - [JMS] Consumer abonne : Topic + Queue (userId = 9002)
+[jms-subscriber-9001] INFO com.eventmaster.messaging.NotificationSubscriber - [JMS] Consumer abonne : Topic + Queue (userId = 9001)
+[main] INFO com.eventmaster.messaging.JndiResources - [JNDI] InitialContext factory=org.apache.activemq.jndi.ActiveMQInitialContextFactory provider=failover:(tcp://127.0.0.1:61652)?timeout=3000&maxReconnectAttempts=1&startupMaxReconnectAttempts=1&initialReconnectDelay=300
+[main] INFO com.eventmaster.messaging.JndiResources - [JNDI] lookup('ConnectionFactory') OK -> ActiveMQConnectionFactory
+[main] INFO com.eventmaster.messaging.JndiResources - [JNDI] lookup('EventsTopic') OK -> topic eventmaster.events
+[main] INFO com.eventmaster.messaging.JndiResources - [JNDI] lookup('NotificationsQueue') OK -> queue eventmaster.notifications
+[ActiveMQ Task-1] INFO org.apache.activemq.transport.failover.FailoverTransport - Successfully connected to tcp://127.0.0.1:61652
+[main] INFO com.eventmaster.messaging.NotificationPublisher - [JMS] Producer connecte au broker
+[main] INFO com.eventmaster.messaging.NotificationPublisher - [JMS] PUBLISH Queue user=9001 type=TEST msgId=m-1
+[main] INFO com.eventmaster.messaging.NotificationPublisher - [JMS] PUBLISH Topic event=1 type=AVAILABILITY msgId=m-2
+[ActiveMQ Session Task-1] INFO com.eventmaster.messaging.NotificationSubscriber - [JMS] RECEIVE Queue type=TEST msgId=m-1
+[ActiveMQ Session Task-1] INFO com.eventmaster.messaging.NotificationSubscriber - [JMS] RECEIVE Topic type=AVAILABILITY msgId=m-2
+[ActiveMQ Session Task-1] INFO com.eventmaster.messaging.NotificationSubscriber - [JMS] RECEIVE Topic type=AVAILABILITY msgId=m-2
+[RMI TCP Connection(2)-192.168.1.15] INFO com.eventmaster.server.rmi.EventServiceImpl - [RMI] login(alice@test.local) role=USER
+[RMI TCP Connection(2)-192.168.1.15] INFO com.eventmaster.server.rmi.EventServiceImpl - [RMI] createEvent refuse : Opération réservée aux administrateurs. (FORBIDDEN)
+[RMI TCP Connection(2)-192.168.1.15] INFO com.eventmaster.server.rmi.EventServiceImpl - [RMI] stats refuse : Opération réservée aux administrateurs. (FORBIDDEN)
+[RMI TCP Connection(2)-192.168.1.15] INFO com.eventmaster.server.rmi.EventServiceImpl - [RMI] myReservations refuse : Session expirée : reconnectez-vous. (UNAUTHENTICATED)
+[main] INFO com.eventmaster.messaging.JndiResources - [JNDI] InitialContext factory=org.apache.activemq.jndi.ActiveMQInitialContextFactory provider=tcp://127.0.0.1:61652
+[main] INFO com.eventmaster.messaging.JndiResources - [JNDI] lookup('ConnectionFactory') OK -> ActiveMQConnectionFactory
+[main] INFO com.eventmaster.messaging.JndiResources - [JNDI] lookup('EventsTopic') OK -> topic eventmaster.events
+[main] INFO com.eventmaster.messaging.JndiResources - [JNDI] lookup('NotificationsQueue') OK -> queue eventmaster.notifications
+[main] INFO org.apache.activemq.broker.BrokerService - Apache ActiveMQ 5.19.1 (test-781371521915600, ID:DESKTOP-1HLNQ9K-61653-1795985184386-0:1) is shutting down
+[main] INFO org.apache.activemq.broker.TransportConnector - Connector tcp://127.0.0.1:61652 stopped
+[main] INFO org.apache.activemq.broker.BrokerService - Apache ActiveMQ 5.19.1 (test-781371521915600, ID:DESKTOP-1HLNQ9K-61653-1795985184386-0:1) uptime 10.076 seconds
+[main] INFO org.apache.activemq.broker.BrokerService - Apache ActiveMQ 5.19.1 (test-781371521915600, ID:DESKTOP-1HLNQ9K-61653-1795985184386-0:1) is shutdown
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.16 s -- in com.eventmaster.server.RmiJmsIntegrationTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 23, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for EventMaster - common (interfaces RMI, DTO) 1.0.0:
+[INFO] 
+[INFO] EventMaster - common (interfaces RMI, DTO) ......... SUCCESS [  1.174 s]
+[INFO] EventMaster - messaging (JNDI + JMS) ............... SUCCESS [  0.128 s]
+[INFO] EventMaster - server (RMI, JDBC, JMS producer) ..... SUCCESS [ 20.642 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  22.181 s
+[INFO] Finished at: 2026-11-29T21:46:34+01:00
+[INFO] ------------------------------------------------------------------------

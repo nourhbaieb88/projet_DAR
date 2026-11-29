@@ -1,0 +1,22 @@
+# Persistance : le serveur a ete arrete puis relance sur la meme base (./data/demo)
+  Using Persistence Adapter: MemoryPersistenceAdapter
+  Starting Persistence Adapter: MemoryPersistenceAdapter
+  Starting Temp Data Store
+  Starting Job Scheduler Store
+  Persistence Adapter successfully started
+  Apache ActiveMQ 5.19.1 (eventmaster, ID:DESKTOP-1HLNQ9K-61496-1795985067122-0:1) is starting
+  Apache ActiveMQ 5.19.1 (eventmaster, ID:DESKTOP-1HLNQ9K-61496-1795985067122-0:1) started
+  For help or more information please see: http://activemq.apache.org
+  [RMI] Registry démarré sur le port 1099
+  [RMI] Service 'EventMasterService' publié (rebind) - en attente de clients...
+  (aucune ligne [SEED] : la base existante est reutilisee)
+
+Service RMI joint : pong - 6 evenement(s) retrouve(s) apres redemarrage
+  #6 Soirée Demo EventMaster                  2/2 places
+  #5 Tournoi d'échecs inter-facultes          0/16 places
+  #1 Conférence Java & Systèmes Répartis      0/120 places
+  #2 Atelier JavaFX : interfaces modernes     0/25 places
+  #3 Concert de printemps                     0/300 places
+  #4 Hackathon EventMaster 24h                0/40 places
+Reservations de Carol apres redemarrage : 1 -> EM-42H8G3VR CONFIRMED
+Notifications de Carol conservees : 3

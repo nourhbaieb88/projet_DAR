@@ -1,0 +1,12 @@
+# Broker JMS ActiveMQ Classic dans Docker (alternative au broker embarque dans le serveur).
+# ATTENTION : fichier fourni mais NON TESTE dans notre environnement (Docker n'etait pas installe).
+# Usage : docker compose -f docker/docker-compose.yml up -d
+#         java -jar server/target/eventmaster-server.jar --no-broker --broker tcp://localhost:61616
+services:
+  activemq:
+    image: apache/activemq-classic:5.18.3
+    container_name: eventmaster-activemq
+    ports:
+      - "61616:61616"   # OpenWire (JMS)
+      - "8161:8161"     # console web (admin / admin par defaut : a changer hors demonstration)
+    restart: unless-stopped

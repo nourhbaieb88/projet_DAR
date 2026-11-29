@@ -57,7 +57,9 @@ public class ClientWindow {
         String who = backend.isLoggedIn() ? backend.session().user().name()
                 + (backend.isAdmin() ? " (admin)" : "") : "visiteur";
         stage.setTitle("EventMaster - " + who);
-        setRoot(main, stage.getScene().getWidth(), stage.getScene().getHeight());
+        setRoot(main, stage.getScene() == null ? 1100 : stage.getScene().getWidth(),
+                stage.getScene() == null ? 720 : stage.getScene().getHeight());
+        stage.show();
         main.start();
     }
 }

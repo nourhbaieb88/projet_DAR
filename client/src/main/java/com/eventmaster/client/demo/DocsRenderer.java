@@ -69,7 +69,7 @@ public class DocsRenderer extends Application {
         b.setStyle("-fx-background-color:" + fill + "; -fx-background-radius:14; -fx-border-radius:14; -fx-border-color:"
                 + border + "; -fx-border-width:2.5;");
         b.getChildren().add(label(title, 23, "#1e1b4b", true));
-        for (String s : lines) b.getChildren().add(label(s, 17, "#374151", false));
+        for (String s : lines) b.getChildren().add(label(s, 19, "#374151", false));
         b.relocate(x, y);
         return b;
     }
@@ -214,8 +214,6 @@ public class DocsRenderer extends Application {
         // JNDI -> chacun
         arrow(p, 250, 268, 250, 227, "#d97706", true);
         arrow(p, 960, 268, 960, 227, "#d97706", true);
-        arrow(p, 1680, 518, 1680, 400, "#d97706", true);
-        polyline(p, "#d97706", true, 1680, 520, 1680, 475, 1560, 475);
 
         VBox legend = new VBox(8,
                 label("RMI : appels synchrones (réserver, annuler, accepter une offre)  —  réponse immédiate ou refus métier.", 24, "#1f2937", false),

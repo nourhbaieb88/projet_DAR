@@ -1,0 +1,46 @@
+# Etat de la base H2 apres le scenario de demonstration (serveur arrete)
+
+## events
+ID | TITLE                                | CAPACITY | RESERVED | STATUS
+1  | Conférence Java & Systèmes Répartis  | 120      | 0        | PUBLISHED
+2  | Atelier JavaFX : interfaces modernes | 25       | 0        | PUBLISHED
+3  | Concert de printemps                 | 300      | 0        | PUBLISHED
+4  | Hackathon EventMaster 24h            | 40       | 0        | PUBLISHED
+5  | Tournoi d'échecs inter-facultes      | 16       | 0        | PUBLISHED
+6  | Soirée Demo EventMaster              | 2        | 2        | PUBLISHED
+(6 rows, 12 ms)
+
+## reservations (evenement 6)
+ID | REFERENCE   | NAME            | STATUS    | ACTIVE
+1  | EM-KACQ3ELC | Alice Martin    | CANCELLED | null
+2  | EM-492YWRTR | Bob Durand      | CONFIRMED | 1
+3  | EM-42H8G3VR | Carol Ben Salah | CONFIRMED | 1
+(3 rows, 17 ms)
+
+## waitlist_entries
+ID | NAME            | STATUS   | OFFER_EXPIRES_AT
+1  | Carol Ben Salah | ACCEPTED | 2026-11-29 21:42:24.599796
+(1 row, 11 ms)
+
+## notifications (type, destinataire, publiee ?)
+ID | NAME            | TYPE                  | PUBLIEE
+1  | Alice Martin    | RESERVATION_CONFIRMED | TRUE
+2  | Bob Durand      | RESERVATION_CONFIRMED | TRUE
+3  | Carol Ben Salah | WAITLIST_JOINED       | TRUE
+4  | Alice Martin    | RESERVATION_CANCELLED | TRUE
+5  | Carol Ben Salah | WAITLIST_OFFER        | TRUE
+6  | Carol Ben Salah | OFFER_ACCEPTED        | TRUE
+(6 rows, 13 ms)
+
+## coherence : places reservees == reservations confirmees + offres en cours
+ID | RESERVED | ATTENDU
+6  | 2        | 2
+(1 row, 20 ms)
+
+## mots de passe (hachage, jamais en clair)
+EMAIL                   | ROLE  | HASH
+admin@eventmaster.local | ADMIN | pbkdf2$120000$S4gStW6fr/...
+alice@eventmaster.local | USER  | pbkdf2$120000$7C1DdzpfWX...
+bob@eventmaster.local   | USER  | pbkdf2$120000$T5rfdrmfSJ...
+carol@eventmaster.local | USER  | pbkdf2$120000$Ng2X3q73Zv...
+(4 rows, 11 ms)

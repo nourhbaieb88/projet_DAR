@@ -8,4 +8,7 @@ data/
 .env
 *.log
 out/
-docs/video/*.mp4
+# video : livrable fourni a part (dossier compresse) ; on ne versionne que le script de voix off
+docs/video/*
+!docs/video/narration.txt
+!docs/video/tts.ps1

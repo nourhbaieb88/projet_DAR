@@ -49,7 +49,7 @@ public final class ServerMain {
         }
 
         Database db = Database.file(dbPath);
-        log.info("[BOOT] base de donnees prete : {}", dbPath);
+        log.info("[BOOT] base de données prête : {}", dbPath);
 
         BrokerService broker = null;
         if (embeddedBroker) {
@@ -60,7 +60,7 @@ public final class ServerMain {
             broker.setUseShutdownHook(false);
             broker.addConnector(brokerUrl);
             broker.start();
-            log.info("[BOOT] broker JMS ActiveMQ demarre sur {}", brokerUrl);
+            log.info("[BOOT] broker JMS ActiveMQ démarré sur {}", brokerUrl);
         } else {
             log.info("[BOOT] broker externe attendu sur {}", brokerUrl);
         }
@@ -76,15 +76,15 @@ public final class ServerMain {
         EventService stub = (EventService) UnicastRemoteObject.exportObject(impl, 0);
         Registry registry = LocateRegistry.createRegistry(port);
         registry.rebind(EventService.BIND_NAME, stub);
-        log.info("[RMI] Registry demarre sur le port {}", port);
-        log.info("[RMI] Service '{}' publie (rebind) - en attente de clients...", EventService.BIND_NAME);
+        log.info("[RMI] Registry démarré sur le port {}", port);
+        log.info("[RMI] Service '{}' publié (rebind) - en attente de clients...", EventService.BIND_NAME);
 
         BackgroundJobs jobs = new BackgroundJobs(booking, dispatcher, 24);
         dispatcher.flush();
 
         final BrokerService brokerRef = broker;
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-            log.info("[BOOT] arret du serveur...");
+            log.info("[BOOT] arrêt du serveur...");
             jobs.close();
             dispatcher.close();
             try { UnicastRemoteObject.unexportObject(impl, true); } catch (Exception ignored) { }

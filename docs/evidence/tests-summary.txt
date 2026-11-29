@@ -1,0 +1,14 @@
+23 tests exécutés : 0 échec(s)  —  BUILD SUCCESS
+
+OK  offre expirée -> proposée au suivant
+OK  rappel avant événement envoyé une seule fois
+OK  annulation : place libérée une seule fois
+OK  20 clients, 1 place -> 1 seule réservation
+OK  40 clients / 16 threads, 5 places -> exactement 5
+OK  complet -> attente FIFO -> offre -> acceptation
+OK  mots de passe hachés (PBKDF2)
+OK  broker arrêté -> outbox -> republication
+OK  scénario complet via Registry RMI + JMS
+OK  Queue privée / Topic public (JMS)
+OK  non-admin refusé côté serveur
+OK  lookup JNDI ConnectionFactory + destinations

@@ -92,7 +92,7 @@ public class WaitlistTab extends VBox {
 
         Label title = new Label("Ma liste d'attente et mes offres");
         title.getStyleClass().add("h2");
-        Label hint = new Label("Quand une place se libère, la premiere personne en attente recoit une offre "
+        Label hint = new Label("Quand une place se libère, la première personne en attente recoit une offre "
                 + "avec un délai. Sans reponse, l'offre passe à la personne suivante.");
         hint.getStyleClass().add("muted");
         hint.setWrapText(true);

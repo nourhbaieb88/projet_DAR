@@ -62,7 +62,7 @@ public class NotificationSubscriber implements AutoCloseable {
                     public void onCommand(Object command) { }
                     public void onException(IOException error) { status("JMS : erreur transport"); }
                     public void transportInterupted() { status("JMS : broker injoignable, reconnexion..."); }
-                    public void transportResumed() { status("JMS : connecte"); }
+                    public void transportResumed() { status("JMS : connecté"); }
                 });
             }
             Session session = c.createSession(false, Session.AUTO_ACKNOWLEDGE);
@@ -74,7 +74,7 @@ public class NotificationSubscriber implements AutoCloseable {
             connection = c;
             if (closed) { close(); return; }
             log.info("[JMS] Consumer abonne : Topic + Queue (userId = {})", userId);
-            status("JMS : connecte");
+            status("JMS : connecté");
         } catch (Exception e) {
             log.warn("[JMS] connexion impossible : {}", e.toString());
             status("JMS : indisponible (" + e.getMessage() + ")");

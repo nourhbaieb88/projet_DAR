@@ -236,7 +236,7 @@ public class BookingService {
             Dao.Waitlist.setStatus(c, w.id(), WaitStatus.OFFERED, expires);
             Dao.Notifications.insert(c, w.userId(), eventId, "WAITLIST_OFFER", "Une place est disponible !",
                     "Une place s'est libérée pour \"" + e.title() + "\". Acceptez avant " + expires.format(HOUR) + ".");
-            log.info("[WAITLIST] offre envoyee a user={} (event={}) expire a {}", w.userId(), eventId, expires.format(HOUR));
+            log.info("[WAITLIST] offre envoyée à user={} (event={}) expire à {}", w.userId(), eventId, expires.format(HOUR));
             free--;
         }
     }

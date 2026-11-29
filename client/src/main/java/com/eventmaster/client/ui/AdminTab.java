@@ -77,7 +77,7 @@ public class AdminTab extends TabPane {
         TableColumn<EventDTO, String> cSeats = new TableColumn<>("Places");
         cSeats.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().reserved() + " / " + c.getValue().capacity()));
         cSeats.setPrefWidth(70);
-        TableColumn<EventDTO, EventDTO> cState = new TableColumn<>("Etat");
+        TableColumn<EventDTO, EventDTO> cState = new TableColumn<>("État");
         cState.setCellValueFactory(c -> new SimpleObjectProperty<>(c.getValue()));
         cState.setPrefWidth(100);
         cState.setCellFactory(c -> new TableCell<>() {
@@ -336,7 +336,7 @@ public class AdminTab extends TabPane {
         c1.setPrefWidth(300);
         TableColumn<EventStat, String> c2 = new TableColumn<>("Réservations");
         c2.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().totalReservations())));
-        TableColumn<EventStat, String> c3 = new TableColumn<>("Annulees");
+        TableColumn<EventStat, String> c3 = new TableColumn<>("Annulées");
         c3.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().cancelled())));
         TableColumn<EventStat, String> c4 = new TableColumn<>("En attente");
         c4.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().waiting())));
