@@ -264,6 +264,131 @@ java -jar server/target/eventmaster-server.jar --db ./data/demo     # base vierg
 java -jar client/target/eventmaster-client.jar --demo
 ```
 
+## Comprendre le code : comment chaque technologie est utilisée
+
+Cette section explique, avec les extraits réels du projet, **ce que fait chaque technologie et pourquoi on l'a choisie**.
+
+### 1. Java RMI — appeler le serveur comme une méthode locale
+
+**Principe** : le client manipule une interface Java (`EventService`) ; RMI transporte l'appel vers le serveur et renvoie
+le résultat (ou une exception). Les objets échangés (`EventDTO`, `ReservationDTO`…) sont des `record` **sérialisables**.
+
+| Étape | Code | Fichier |
+|---|---|---|
+| Contrat partagé | `public interface EventService extends Remote { ReservationDTO reserve(String token, long eventId) throws RemoteException, BusinessException; … }` | `common/…/EventService.java` |
+| Export + publication | `UnicastRemoteObject.exportObject(impl, 0)` puis `registry.rebind("EventMasterService", stub)` | `server/…/ServerMain.java` |
+| Recherche côté client | `LocateRegistry.getRegistry(host, port).lookup("EventMasterService")` → **stub** | `client/…/net/Backend.java` |
+| Appel | `backend.call(s -> s.reserve(token, eventId))` | `client/…/ui/CatalogueTab.java` |
+
+**Pourquoi RMI ici ?** Réserver est une opération **synchrone** : l'utilisateur veut un résultat immédiat (confirmée /
+complet). Une erreur métier (`BusinessException` avec un code comme `EVENT_FULL`) traverse le réseau et déclenche le
+bon message dans l'interface.
+
+**Sécurité** : chaque méthode protégée reçoit un jeton ; `EventServiceImpl` vérifie la session puis le rôle
+(`auth.requireAdmin(token)`) **côté serveur** — un client modifié ne peut pas se donner des droits.
+
+### 2. JDBC + transactions — ne jamais vendre deux fois la dernière place
+
+**Principe** : toute la cohérence repose sur la base. Une réservation est *une transaction* qui fait tout ou rien :
+
+```java
+db.tx(c -> {
+    EventDTO e = Dao.Events.lock(c, eventId);            // SELECT ... FOR UPDATE : un seul à la fois par événement
+    requireBookable(e);                                   // publié ? pas commencé ?
+    if (Dao.Events.tryTake(c, eventId) == 0)              // UPDATE ... WHERE reserved < capacity
+        throw new BusinessException(EVENT_FULL, "Événement complet : …");
+    long id = Dao.Reservations.insert(c, userId, eventId);
+    Dao.Notifications.insert(c, userId, eventId, "RESERVATION_CONFIRMED", …);   // outbox, même transaction
+    return Dao.Reservations.find(c, id).orElseThrow();
+});                                                       // COMMIT (ou ROLLBACK si exception)
+```
+
+`tryTake` est un `UPDATE events SET reserved = reserved + 1 WHERE id = ? AND status = 'PUBLISHED' AND reserved < capacity` :
+la base garantit **atomiquement** qu'un seul des deux clients simultanés obtient la dernière place. Même si le code était
+faux, `CHECK (reserved <= capacity)` et `UNIQUE (user_id, event_id, active)` empêcheraient l'état invalide.
+
+### 3. JNDI — retrouver les ressources JMS sans les coder en dur
+
+**Principe** : le code ne crée jamais `new ActiveMQConnectionFactory(...)`. Il interroge un **annuaire** :
+
+```java
+Context ctx = new InitialContext(env);                       // env = jndi.properties (+ URL du broker)
+ConnectionFactory cf = (ConnectionFactory) ctx.lookup("ConnectionFactory");
+Topic  topic = (Topic)  ctx.lookup("EventsTopic");           // → eventmaster.events
+Queue  queue = (Queue)  ctx.lookup("NotificationsQueue");    // → eventmaster.notifications
+```
+
+`messaging/src/main/resources/jndi.properties` associe les noms logiques aux vrais noms (`topic.EventsTopic=eventmaster.events`).
+Changer de broker ou renommer une destination = modifier ce fichier, **pas le code**. Les lookups sont visibles dans le
+journal : `[JNDI] lookup('EventsTopic') OK -> topic eventmaster.events`.
+
+### 4. JMS — notifier de façon asynchrone, sans bloquer personne
+
+**Principe** : après une opération validée, le serveur **publie un message** et continue. Les clients abonnés le reçoivent
+quand ils le peuvent.
+
+| | Topic `eventmaster.events` | Queue `eventmaster.notifications` |
+|---|---|---|
+| Qui reçoit | **tous** les clients connectés | **un seul** : le destinataire |
+| Contenu | disponibilité d'un événement (public) | offre, confirmation, annulation… (privé) |
+| Mécanisme | abonnement simple | consommateur avec **sélecteur** `userId = 4` |
+
+```java
+// Client (NotificationSubscriber) : écoute asynchrone, hors thread JavaFX
+queueConsumer = session.createConsumer(res.notificationsQueue, "userId = " + userId);
+queueConsumer.setMessageListener(m -> dispatch(m, onPrivate));
+// Interface : le callback JMS est rebasculé sur le thread graphique
+backend.startJms(m -> Platform.runLater(() -> onPrivate(m)), …);
+```
+
+**Fiabilité (point fort du projet)** : la notification est d'abord écrite en base *dans la transaction métier*
+(table `notifications`, `published_at = NULL`) ; elle n'est publiée en JMS **qu'après le COMMIT**. Si le broker est
+arrêté, la ligne reste « non publiée » et un job la **republie** au retour du broker. Chaque message porte un `msgId`
+(UUID) identique en base et dans JMS, ce qui permet au client d'ignorer les doublons.
+
+### 5. JavaFX — une interface qui ne se fige jamais
+
+- **Aucun appel réseau sur le thread graphique** : `Async.run(() -> backend.call(…), onSuccess, onError)` exécute l'appel
+  dans un `Task` et rappelle `onSuccess` sur le thread JavaFX.
+- **Messages d'erreur lisibles** : `Backend.describe(Throwable)` transforme `ConnectException`, `BusinessException`, etc.
+  en phrases claires (« Serveur injoignable… », « Événement complet… »).
+- **Mise à jour en direct** : un message JMS déclenche le rechargement (via RMI) des réservations, de la liste d'attente
+  et des notifications ; la base reste la **source de vérité**.
+- **Anti-course** : chaque rafraîchissement du catalogue porte un numéro de séquence ; une réponse tardive n'écrase pas une
+  plus récente.
+
+### 6. Le scénario « dernière place » expliqué pas à pas
+
+| # | Événement | Ce que fait le système |
+|---|---|---|
+| 1 | Alice et Bob réservent (capacité 2) | 2 transactions ; `reserved = 2` ; 2 messages JMS « confirmée » |
+| 2 | Carol réserve | `tryTake` renvoie 0 → `EVENT_FULL` (aucune écriture) |
+| 3 | Carol rejoint l'attente | entrée `WAITING`, position 1 (FIFO par identifiant) |
+| 4 | Alice annule | une seule transaction : réservation `CANCELLED`, `reserved` −1, **puis offre à Carol** (`OFFERED`, `reserved` +1, expire dans 60 s) |
+| 5 | Commit réussi | le dispatcher publie `WAITLIST_OFFER` sur la Queue → Carol voit le bandeau **sans rafraîchir** |
+| 6 | Carol accepte à temps | `OFFERED` → `ACCEPTED` + réservation `CONFIRMED` dans la même transaction |
+| 7 | (variante) Carol ne répond pas | le job d'expiration passe l'offre à `EXPIRED`, libère la place et l'offre au suivant |
+
+### 7. Où lire le code en premier ?
+
+1. [`EventService.java`](common/src/main/java/com/eventmaster/common/service/EventService.java) — le contrat complet client/serveur.
+2. [`BookingService.java`](server/src/main/java/com/eventmaster/server/service/BookingService.java) — règles métier, transactions, liste d'attente.
+3. [`NotificationDispatcher.java`](server/src/main/java/com/eventmaster/server/service/NotificationDispatcher.java) — publication après commit, reprise (outbox).
+4. [`JndiResources.java`](messaging/src/main/java/com/eventmaster/messaging/JndiResources.java) et [`NotificationSubscriber.java`](messaging/src/main/java/com/eventmaster/messaging/NotificationSubscriber.java) — JNDI et JMS côté client.
+5. [`MainView.java`](client/src/main/java/com/eventmaster/client/ui/MainView.java) — liaison JMS ↔ interface.
+6. [`BookingServiceTest.java`](server/src/test/java/com/eventmaster/server/BookingServiceTest.java) et [`RmiJmsIntegrationTest.java`](server/src/test/java/com/eventmaster/server/RmiJmsIntegrationTest.java) — la preuve que tout cela fonctionne.
+
+### Glossaire rapide
+
+| Terme | Signification dans EventMaster |
+|---|---|
+| **Stub** | proxy généré côté client qui envoie l'appel RMI au serveur |
+| **Registry** | annuaire RMI (port 1099) où le serveur publie `EventMasterService` |
+| **Outbox** | table `notifications` : on écrit d'abord en base, on publie ensuite en JMS |
+| **Sélecteur JMS** | filtre `userId = N` : seul le bon utilisateur consomme son message |
+| **FIFO** | premier arrivé, premier servi (liste d'attente) |
+| **Offre** | place mise de côté pour un temps limité ; ce n'est pas encore une réservation |
+
 ## Tests
 
 ```bash
