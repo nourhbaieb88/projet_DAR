@@ -44,9 +44,9 @@ Une case n'est cochée que si la fonctionnalité a été **exécutée et vérifi
 - [x] Rappels automatiques avant l'événement (job serveur, testé ; affichés dans le centre de notifications)
 - [x] Contrôle des rôles **côté serveur** (testé)
 - [ ] Export PDF / QR code — *non implémenté*
-- [ ] TLS / SSL — *non implémenté*
-- [ ] Docker — `docker/docker-compose.yml` fourni pour le broker, **non testé** (Docker absent de notre machine)
-- [ ] CORBA — *non utilisé* (RMI + JMS + JNDI + JDBC suffisent à l'architecture)
+- [x] SSL/TLS pour RMI (`--tls`, testé)
+- [x] Docker : serveur complet conteneurisé (Dockerfile + compose), testé ([preuve](docs/evidence/docker-run.txt))
+- [x] CORBA interopérable : serveur Java (JacORB) ↔ client C++ (omniORB), contrat IDL commun (testé)
 
 ## Architecture
 
@@ -87,7 +87,10 @@ Détails, règles métier et réponses aux questions d'entretien : [docs/archite
 | JDBC / Base | H2 2.2.224 (mode fichier) | Persistance (`./data/`) |
 | Maven | 3.9.x (testé : 3.9.16, Maven embarqué d'IntelliJ IDEA 2026.2.3) | Build, dépendances |
 | Tests | JUnit 5.10.2 | Unitaires, concurrence, intégration RMI/JMS/JNDI |
-| Docker | non utilisé / fichier broker non testé | — |
+| CORBA (serveur Java) | JacORB 3.9 + souches `idlj` (JDK 8), exécution sous JDK 17 | Facade IIOP interopérable (`corba/`) |
+| CORBA (client non Java) | omniORB 4.3 (C++), `omniidl` | Client C++ qui appelle le serveur Java (`corba/cpp-client/`) |
+| SSL/TLS | `javax.rmi.ssl` (JDK), certificat auto-signé | RMI chiffré (`--tls`) |
+| Docker | Docker 29.10 (Dockerfile + compose, testé) | Déploiement du serveur |
 
 ## Captures d'écran
 
@@ -389,13 +392,76 @@ arrêté, la ligne reste « non publiée » et un job la **republie** au retour 
 | **FIFO** | premier arrivé, premier servi (liste d'attente) |
 | **Offre** | place mise de côté pour un temps limité ; ce n'est pas encore une réservation |
 
+## CORBA : interopérabilité avec un langage autre que Java (C++)
+
+Le même métier que RMI est exposé en **CORBA/IIOP** à partir d'un **contrat IDL neutre**
+([corba/idl/EventMaster.idl](corba/idl/EventMaster.idl)). Un client **C++ (omniORB)** appelle le serveur **Java (JacORB)** :
+deux langages, deux ORB de fournisseurs différents, un seul protocole (GIOP/IIOP).
+
+```
+ client C++ (omniORB)                                         serveur Java (JacORB, JDK 17)
+ EventMasterSK.cc (omniidl)  ── GIOP/IIOP :2809 ──▶  EventServiceCorba (servant) ─▶ EventServiceImpl ─▶ BookingService ─▶ JDBC
+          ▲                                                  ▲                          (même objet métier que RMI)
+          └──────────────── même fichier IDL ────────────────┘ souches Java (idlj)
+```
+
+* **Pas de logique dupliquée** : le servant `EventServiceCorba` ne fait que convertir DTO ⇄ structures IDL
+  (`Mapper`) et `BusinessException` ⇄ exception IDL `BusinessError` ; transactions, rôles et JMS restent ceux du serveur.
+* **Choix d'interopérabilité** : dates en texte ISO-8601 et statuts en `string` (pas de `LocalDateTime`/`enum` Java sur le fil).
+* **Bootstrap** : le serveur écrit son **IOR** dans `corba/run/eventmaster.ior` ; le client le lit (`file://`, `IOR:…`).
+* Le serveur CORBA est **optionnel** (`--corba-port`), RMI/JMS/JavaFX sont inchangés.
+
+Lancement (preuve réelle : [docs/evidence/corba-interop.txt](docs/evidence/corba-interop.txt)) :
+
+```bash
+mvn -DskipTests package
+scripts/run-server-corba.sh [adresse-annoncée]          # ou scripts
+un-server-corba.bat ; écrit corba/run/eventmaster.ior
+# client C++ (Linux ou WSL ; sudo apt install g++ make pkg-config omniidl libomniorb4-dev)
+corba/cpp-client/run.sh corba/run/eventmaster.ior [email] [mot de passe]
+```
+
+Le client C++ fait : `ping`, `listCategories`, `listEvents`, un `login` raté (exception IDL `BusinessError` capturée en C++),
+`login`, `reserve`, `myReservations`, puis `stats` refusé (rôle USER → `FORBIDDEN`, contrôlé côté serveur).
+
+**Sous WSL2** : le client WSL doit joindre Windows. Lancer le serveur avec l'adresse de l'hôte vue depuis WSL
+(`ip route | grep default`, ex. `scripts/run-server-corba.sh 172.24.144.1`), car cette adresse est inscrite dans l'IOR.
+Pour régénérer les souches Java après modification de l'IDL : `corba/generate-stubs.sh` (nécessite `idlj`, présent dans le JDK 8 ;
+le code généré est versionné car le JDK 17 n'a plus d'`idlj`).
+
+**Limites** : pas de Naming Service ni de TLS (IOR par fichier, IIOP en clair) ; les `string` CORBA sont négociées en Latin-1 avec
+JacORB (le client C++ demande la conversion UTF-8 locale : `nativeCharCodeSet`). Un client Python (omniORBpy) est possible avec le même IDL
+(`omniidl -bpython`) mais n'a pas été exécuté ici : omniORBpy n'est pas installable sur cette machine (pas de paquet Windows, plus de paquet Ubuntu 26.04).
+
+## Fonctionnalités avancées : SSL/TLS et Docker
+
+**RMI sur SSL/TLS** (option `--tls`, serveur et client) : le Registry et l'objet distant utilisent `SslRMIServerSocketFactory` /
+`SslRMIClientSocketFactory` ; le trafic (dont le mot de passe au `login`) est chiffré. Certificat auto-signé de démonstration :
+
+```bash
+EM_TLS_PASSWORD=choisir-un-mot-de-passe scripts/gen-tls.sh            # crée certs/ (ignoré par Git)
+java -Djavax.net.ssl.keyStore=certs/server.p12 -Djavax.net.ssl.keyStorePassword=$EM_TLS_PASSWORD      -jar server/target/eventmaster-server.jar --tls
+java -Djavax.net.ssl.trustStore=certs/truststore.p12 -Djavax.net.ssl.trustStorePassword=$EM_TLS_PASSWORD      -jar client/target/eventmaster-client.jar --tls
+```
+
+Test automatique : `TlsRmiTest` (appel chiffré réel ; un client sans SSL est refusé). Limites : certificat auto-signé (en production,
+une autorité de certification) ; JMS (OpenWire) et CORBA/IIOP restent en clair.
+
+**Docker** : [Dockerfile](Dockerfile) (build multi-étapes, utilisateur non root) et
+[docker/docker-compose.yml](docker/docker-compose.yml) déploient le serveur complet (RMI, broker JMS, H2 persistant, CORBA) :
+
+```bash
+docker compose -f docker/docker-compose.yml up --build -d
+java -jar client/target/eventmaster-client.jar          # client JavaFX sur l'hôte → localhost:1099
+```
+
 ## Tests
 
 ```bash
-mvn test        # 23 tests, ~25 s
+mvn test        # 27 tests, ~45 s
 ```
 
-Résultat réellement obtenu : **23 tests, 0 échec** ([docs/evidence/tests-output.txt](docs/evidence/tests-output.txt)).
+Résultat réellement obtenu : **27 tests, 0 échec** (dont 3 tests CORBA et 1 test TLS ; la sortie archivée ci-dessous date d'avant leur ajout) ([docs/evidence/tests-output.txt](docs/evidence/tests-output.txt)).
 
 | Domaine | Test |
 |---|---|
@@ -405,6 +471,7 @@ Résultat réellement obtenu : **23 tests, 0 échec** ([docs/evidence/tests-outp
 | RMI | vrai Registry + stub : scénario complet 3 clients, autorisations admin/utilisateur, jeton invalide |
 | JNDI | lookup réussi de la ConnectionFactory, du Topic et de la Queue |
 | JMS | notification privée reçue **uniquement** par son destinataire ; Topic reçu par tous ; reprise après arrêt du broker |
+| CORBA | vrais appels GIOP/IIOP (souches idlj → servant JacORB → métier) : catalogue, erreurs IDL, réservation, refus « complet », rôles |
 | Sécurité | mots de passe hachés, contrôle des rôles côté serveur |
 | Persistance | [docs/evidence/persistence.txt](docs/evidence/persistence.txt) (arrêt + redémarrage du serveur, mêmes données) |
 
@@ -420,6 +487,8 @@ EventMaster/
 ├── messaging/               JNDI (JndiResources, jndi.properties), JMS producer/consumer, EventMessage
 ├── server/                  ServerMain, RMI (EventServiceImpl), BookingService, AuthService, DAO JDBC,
 │                            NotificationDispatcher (outbox), jobs périodiques, schema.sql, tests
+├── corba/                   CORBA interopérable : idl/EventMaster.idl, souches Java (gen/), servant + ORB JacORB,
+│                            cpp-client/ (client C++ omniORB), generate-stubs.sh
 ├── client/                  JavaFX : ClientApp/Launcher, ui/ (écrans), net/ (Backend RMI+JMS, Async), demo/
 ├── docker/                  docker-compose.yml (broker ActiveMQ, non testé)
 ├── docs/                    architecture.md, images/ (captures), evidence/ (preuves d'exécution)
@@ -459,7 +528,7 @@ Découpage naturel du code, adapté aux deux membres :
 - Le broker embarqué n'est pas persistant : en cas de redémarrage du broker, les messages non consommés sont perdus,
   mais **aucune notification n'est perdue** car elle est stockée en base (outbox) et consultable dans l'application.
 - Les annonces du Topic (disponibilité) sont *best effort* : elles ne servent qu'à rafraîchir l'affichage.
-- Pas de TLS, pas de génération PDF/QR, Docker non validé.
+- Pas de génération PDF/QR ; TLS limité à RMI (JMS et CORBA en clair) ; pas de Naming Service CORBA.
 
 ## Licence
 
