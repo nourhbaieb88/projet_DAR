@@ -33,7 +33,10 @@ public class Backend {
 
     /** Lookup RMI : Registry -> stub du service distant. */
     private synchronized EventService connect() throws RemoteException, NotBoundException {
-        service = (EventService) LocateRegistry.getRegistry(config.host(), config.port()).lookup(EventService.BIND_NAME);
+        var registry = config.tls()
+                ? LocateRegistry.getRegistry(config.host(), config.port(), new javax.rmi.ssl.SslRMIClientSocketFactory())
+                : LocateRegistry.getRegistry(config.host(), config.port());
+        service = (EventService) registry.lookup(EventService.BIND_NAME);
         return service;
     }
 
