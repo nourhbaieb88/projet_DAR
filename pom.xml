@@ -13,6 +13,7 @@
 
     <modules>
         <module>common</module>
+        <module>corba</module>
         <module>messaging</module>
         <module>server</module>
         <module>client</module>
@@ -26,6 +27,7 @@
         <h2.version>2.2.224</h2.version>
         <slf4j.version>2.0.12</slf4j.version>
         <junit.version>5.10.2</junit.version>
+        <jacorb.version>3.9</jacorb.version>
     </properties>
 
     <dependencyManagement>
@@ -39,6 +41,26 @@
                 <groupId>com.eventmaster</groupId>
                 <artifactId>eventmaster-messaging</artifactId>
                 <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.eventmaster</groupId>
+                <artifactId>eventmaster-corba</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.jacorb</groupId>
+                <artifactId>jacorb</artifactId>
+                <version>${jacorb.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.jacorb</groupId>
+                <artifactId>jacorb-omgapi</artifactId>
+                <version>${jacorb.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.glassfish.corba</groupId>
+                <artifactId>glassfish-corba-omgapi</artifactId>
+                <version>4.2.5</version>
             </dependency>
             <dependency>
                 <groupId>org.apache.activemq</groupId>

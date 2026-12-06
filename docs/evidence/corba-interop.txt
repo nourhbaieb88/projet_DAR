@@ -1,0 +1,38 @@
+Preuve d'interoperabilite CORBA : client C++ (omniORB 4.3, Ubuntu/WSL2) -> serveur Java (JacORB 3.9, JDK 17, Windows)
+Contrat unique : corba/idl/EventMaster.idl (souches Java par idlj, souches C++ par omniidl). Transport : GIOP/IIOP, port 2809.
+Execution reelle ; commande : corba/cpp-client/run.sh corba/run/eventmaster.ior
+
+----- sortie du client C++ -----
+
+=== ping (C++ -> Java) ===
+ping() = pong
+
+=== catalogue public : listCategories + listEvents ===
+categories : [Atelier] [Concours] [Conférence] [Culture] [Sport]
+  #5 Tournoi d'échecs inter-facultes | Gymnase universitaire | 2026-12-11T10:00 | 0/16 | PUBLISHED
+  #1 Conférence Java & Systèmes Répartis | Faculté des Sciences de Sfax | 2026-12-13T09:00 | 0/120 | PUBLISHED
+  #2 Atelier JavaFX : interfaces modernes | Salle B12 - Département Informatique | 2026-12-16T14:00 | 0/25 | PUBLISHED
+  #3 Concert de printemps | Théâtre Municipal de Sfax | 2026-12-20T20:00 | 0/300 | PUBLISHED
+  #4 Hackathon EventMaster 24h | Technopole de Sfax | 2026-12-27T08:00 | 0/40 | PUBLISHED
+
+=== erreur metier -> exception IDL BusinessError ===
+BusinessError capturee en C++ : code=UNAUTHENTICATED message=E-mail ou mot de passe incorrect.
+
+=== login + reservation + mes reservations ===
+connecte : Alice Martin (USER), jeton de session recu
+reservation EM-ZRTA3Z48 CONFIRMED pour "Tournoi d'échecs inter-facultes"
+1 reservation(s) :
+  EM-ZRTA3Z48 | Tournoi d'échecs inter-facultes | CONFIRMED
+
+=== controle de role cote serveur (USER ne peut pas lire les stats) ===
+refuse comme prevu : FORBIDDEN - Opération réservée aux administrateurs.
+
+OK : client C++ <-> serveur Java via CORBA/IIOP
+
+----- journal du serveur Java (extraits) -----
+[CORBA] ORB JacORB (IIOP) demarre, IOR ecrit dans corba/run/eventmaster.ior
+[CORBA] clients non Java : lire cet IOR (ex. omniORB C++ : orb->string_to_object("file://..."))
+[RMI] login refuse : E-mail ou mot de passe incorrect. (UNAUTHENTICATED)
+[RMI] login(alice@eventmaster.local) role=USER
+[RMI] r�serve(user=Alice Martin, event=5)
+[RMI] stats refuse : Op�ration r�serv�e aux administrateurs. (FORBIDDEN)

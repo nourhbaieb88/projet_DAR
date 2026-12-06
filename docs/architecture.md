@@ -7,6 +7,7 @@
 | `common` | Contrat client/serveur | `EventService` (interface `Remote`), DTO `record` sérialisables, `BusinessException` (code d'erreur) |
 | `messaging` | JNDI + JMS | `JndiResources` (lookup), `NotificationPublisher`, `NotificationSubscriber`, `EventMessage` |
 | `server` | Métier, RMI, JDBC | `ServerMain`, `EventServiceImpl`, `BookingService`, `AuthService`, `Dao`, `NotificationDispatcher`, `BackgroundJobs` |
+| `corba` | Interopérabilité CORBA/IIOP (IDL, souches idlj, ORB JacORB) | `EventMaster.idl`, `EventServiceCorba` (servant), `Mapper`, `CorbaServer`, `cpp-client/` |
 | `client` | JavaFX | `ClientApp`/`Launcher`, `ui/*Tab`, `net/Backend` (stub RMI + JMS), `net/Async` |
 
 Dépendances : `client → common, messaging` ; `server → common, messaging` ; `common` et `messaging` sont indépendants.

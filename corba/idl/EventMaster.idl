@@ -1,0 +1,99 @@
+/*
+ * Contrat CORBA d'EventMaster (IDL) : meme metier que l'interface RMI EventService,
+ * mais independant du langage. Le serveur est en Java (JacORB), les clients peuvent etre
+ * en C++ (omniORB), Python (omniORBpy), etc. Transport : GIOP/IIOP.
+ *
+ * Choix d'interoperabilite : dates en texte ISO-8601 (vide = absente) et statuts en string,
+ * pour ne pas dependre des types propres a Java (LocalDateTime, enum, record).
+ */
+module eventmaster {
+
+    struct UserInfo    { long long id; string name; string email; string role; };
+    struct Session     { string token; UserInfo user; };
+
+    struct Event {
+        long long id; string title; string description; string category; string location;
+        string startsAt;              // ISO-8601, ex. 2026-12-24T20:00:00
+        long capacity; long reserved;
+        string status;                // DRAFT | PUBLISHED | CANCELLED
+    };
+
+    struct Reservation {
+        long long id; string reference; long long userId; string userName;
+        long long eventId; string eventTitle;
+        string status;                // CONFIRMED | CANCELLED
+        string createdAt; string cancelledAt;
+    };
+
+    struct WaitlistEntry {
+        long long id; long long eventId; string eventTitle; long position;
+        string status;                // WAITING | OFFERED | ACCEPTED | DECLINED | EXPIRED | LEFT
+        string createdAt; string offerExpiresAt;
+    };
+
+    struct Notification {
+        long long id; string msgId; string type; string title; string message;
+        string createdAt; boolean read;
+    };
+
+    struct EventStat {
+        long long eventId; string title; long capacity; long reserved;
+        long long totalReservations; long long cancelled; long waiting; double fillRate;
+    };
+
+    typedef sequence<EventStat>     EventStatSeq;
+
+    struct StatsInfo {
+        long events; long publishedEvents; long long totalReservations; long long activeReservations;
+        long long cancelledReservations; long waiting; double averageFillRate; EventStatSeq perEvent;
+    };
+
+    typedef sequence<string>        StringSeq;
+    typedef sequence<Event>         EventSeq;
+    typedef sequence<Reservation>   ReservationSeq;
+    typedef sequence<WaitlistEntry> WaitlistSeq;
+    typedef sequence<Notification>  NotificationSeq;
+
+    /** Erreur metier (equivalent de BusinessException) : code = EVENT_FULL, NOT_FOUND, FORBIDDEN... */
+    exception BusinessError { string code; string message; };
+
+    interface EventService {
+        string ping();
+
+        // Authentification
+        UserInfo register(in string name, in string email, in string password) raises (BusinessError);
+        Session login(in string email, in string password) raises (BusinessError);
+        void    logout(in string token);
+
+        // Catalogue (public)
+        EventSeq  listEvents(in string search, in string category, in string sort) raises (BusinessError);
+        Event     getEvent(in long long eventId) raises (BusinessError);
+        StringSeq listCategories();
+
+        // Reservations
+        Reservation    reserve(in string token, in long long eventId) raises (BusinessError);
+        void           cancelReservation(in string token, in long long reservationId) raises (BusinessError);
+        ReservationSeq myReservations(in string token) raises (BusinessError);
+
+        // Liste d'attente et offres
+        WaitlistEntry joinWaitlist(in string token, in long long eventId) raises (BusinessError);
+        void          leaveWaitlist(in string token, in long long entryId) raises (BusinessError);
+        WaitlistSeq   myWaitlist(in string token) raises (BusinessError);
+        Reservation   acceptOffer(in string token, in long long entryId) raises (BusinessError);
+        void          declineOffer(in string token, in long long entryId) raises (BusinessError);
+
+        // Notifications
+        NotificationSeq myNotifications(in string token) raises (BusinessError);
+        void markNotificationRead(in string token, in long long notificationId) raises (BusinessError);
+        void markAllNotificationsRead(in string token) raises (BusinessError);
+
+        // Administration (role ADMIN verifie cote serveur)
+        EventSeq       adminListEvents(in string token) raises (BusinessError);
+        Event          createEvent(in string token, in Event ev) raises (BusinessError);
+        Event          updateEvent(in string token, in Event ev) raises (BusinessError);
+        Event          setEventStatus(in string token, in long long eventId, in string status) raises (BusinessError);
+        ReservationSeq eventReservations(in string token, in long long eventId) raises (BusinessError);
+        WaitlistSeq    eventWaitlist(in string token, in long long eventId) raises (BusinessError);
+        StatsInfo      stats(in string token) raises (BusinessError);
+    };
+};

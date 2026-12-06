@@ -18,6 +18,10 @@
         </dependency>
         <dependency>
             <groupId>com.eventmaster</groupId>
+            <artifactId>eventmaster-corba</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.eventmaster</groupId>
             <artifactId>eventmaster-messaging</artifactId>
         </dependency>
         <dependency>
