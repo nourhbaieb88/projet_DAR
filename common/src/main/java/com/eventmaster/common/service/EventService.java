@@ -28,6 +28,9 @@ public interface EventService extends Remote {
     EventDTO getEvent(long eventId) throws RemoteException, BusinessException;
     List<String> listCategories() throws RemoteException;
 
+    /** Meteo prevue le jour de l'evenement (API externe Open-Meteo appelee par le serveur). */
+    WeatherDTO weatherForecast(long eventId) throws RemoteException, BusinessException;
+
     // ---- Reservations ----
     ReservationDTO reserve(String token, long eventId) throws RemoteException, BusinessException;
     void cancelReservation(String token, long reservationId) throws RemoteException, BusinessException;

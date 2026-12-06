@@ -7,6 +7,7 @@ import com.eventmaster.common.service.EventService;
 import com.eventmaster.server.service.AuthService;
 import com.eventmaster.server.service.AuthService.Session;
 import com.eventmaster.server.service.BookingService;
+import com.eventmaster.server.service.WeatherService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -23,9 +24,16 @@ public class EventServiceImpl implements EventService {
     private final AuthService auth;
     private final BookingService booking;
 
+    private final WeatherService weather;
+
     public EventServiceImpl(AuthService auth, BookingService booking) {
+        this(auth, booking, new WeatherService(System.getProperty("em.weather.city", "Sfax")));
+    }
+
+    public EventServiceImpl(AuthService auth, BookingService booking, WeatherService weather) {
         this.auth = auth;
         this.booking = booking;
+        this.weather = weather;
     }
 
     private static <T> T guard(String op, java.util.concurrent.Callable<T> body) throws BusinessException {
@@ -80,6 +88,11 @@ public class EventServiceImpl implements EventService {
         } catch (BusinessException e) {
             throw new RemoteException(e.getMessage());
         }
+    }
+
+    @Override
+    public WeatherDTO weatherForecast(long eventId) throws BusinessException {
+        return guard("weatherForecast", () -> weather.forecast(booking.getEvent(eventId).startsAt().toLocalDate()));
     }
 
     @Override

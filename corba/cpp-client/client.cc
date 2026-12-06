@@ -51,6 +51,17 @@ int main(int argc, char** argv) {
                  << " | " << e.reserved << "/" << e.capacity << " | " << e.status << endl;
         }
 
+        if (events->length() > 0) {
+            line("API externe Open-Meteo appelee par le serveur Java (meteo du jour de l'evenement)");
+            try {
+                eventmaster::WeatherInfo_var w = svc->weatherForecast(events[0].id);
+                cout << w->city << " le " << w->date << " : " << w->description << ", " << w->tempMin << " a "
+                     << w->tempMax << " C, pluie " << w->rainProbability << " % (source " << w->source << ")" << endl;
+            } catch (const eventmaster::BusinessError& ex) {
+                cout << "meteo indisponible : " << ex.code << " - " << ex.message << endl;
+            }
+        }
+
         line("erreur metier -> exception IDL BusinessError");
         try {
             svc->login(email.c_str(), "mot-de-passe-incorrect");

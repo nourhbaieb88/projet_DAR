@@ -19,6 +19,8 @@ import javafx.scene.layout.*;
 import javafx.util.Duration;
 
 import java.util.ArrayList;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicLong;
@@ -120,7 +122,12 @@ public class CatalogueTab extends SplitPane {
         return c;
     }
 
+    private final Label dWeather = new Label();
+    private final Map<Long, String> weatherCache = new ConcurrentHashMap<>();
+
     private VBox buildDetail() {
+        dWeather.setWrapText(true);
+        dWeather.getStyleClass().add("muted");
         dTitle.getStyleClass().add("title");
         dTitle.setWrapText(true);
         dMeta.getStyleClass().add("muted");
@@ -140,7 +147,7 @@ public class CatalogueTab extends SplitPane {
         acceptBtn.setMaxWidth(Double.MAX_VALUE);
         acceptBtn.setOnAction(e -> acceptOffer());
 
-        VBox box = new VBox(10, dTitle, dMeta, dDesc, new Separator(), dSeats, bar, dMine, reserveBtn, waitBtn, acceptBtn);
+        VBox box = new VBox(10, dTitle, dMeta, dWeather, dDesc, new Separator(), dSeats, bar, dMine, reserveBtn, waitBtn, acceptBtn);
         box.getStyleClass().add("card");
         box.setPadding(new Insets(18));
         ScrollPane scroll = new ScrollPane(box);
@@ -202,6 +209,7 @@ public class CatalogueTab extends SplitPane {
         if (none) {
             dTitle.setText("Sélectionnez un événement");
             dMeta.setText("");
+            dWeather.setText("");
             dDesc.setText("Cliquez sur une ligne du catalogue pour voir le détail et réserver.");
             dSeats.setText("");
             bar.setProgress(0);
@@ -212,6 +220,7 @@ public class CatalogueTab extends SplitPane {
         }
         dTitle.setText(e.title());
         dMeta.setText(e.category() + "  |  " + e.location() + "  |  " + Fmt.date(e.startsAt()));
+        showWeather(e.id());
         dDesc.setText(e.description() == null || e.description().isBlank() ? "Pas de description." : e.description());
         dSeats.setText(e.isFull() ? "Complet (" + e.capacity() + " / " + e.capacity() + " places prises)"
                 : e.available() + " place(s) disponible(s) sur " + e.capacity());
@@ -238,6 +247,24 @@ public class CatalogueTab extends SplitPane {
         waitBtn.setManaged(waitBtn.isVisible());
         acceptBtn.setVisible(offer);
         acceptBtn.setManaged(offer);
+    }
+
+    /** Meteo du jour de l'evenement : API externe Open-Meteo interrogee par le SERVEUR (RMI), en tache de fond, avec cache. */
+    private void showWeather(long eventId) {
+        String known = weatherCache.get(eventId);
+        if (known != null) { dWeather.setText(known); return; }
+        dWeather.setText("Météo : chargement...");
+        Async.run(() -> backend.call(s -> s.weatherForecast(eventId)), w -> {
+            String t = "Météo prévue à " + w.city() + " : " + w.description() + ", " + Math.round(w.tempMin()) + " à "
+                    + Math.round(w.tempMax()) + " °C, pluie " + w.rainProbability() + " %  (" + w.source() + ")";
+            weatherCache.put(eventId, t);
+            EventDTO cur = selected();
+            if (cur != null && cur.id() == eventId) dWeather.setText(t);
+        }, err -> {
+            String t = "Météo : " + Backend.describe(err);
+            EventDTO cur = selected();
+            if (cur != null && cur.id() == eventId) dWeather.setText(t);
+        });
     }
 
     // ------------------------------------------------------------------ actions

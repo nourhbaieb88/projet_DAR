@@ -60,6 +60,10 @@ public class EventServiceCorba extends EventServicePOA {
         try { return svc.listCategories().toArray(new String[0]); } catch (Exception e) { return new String[0]; }
     }
 
+    @Override public WeatherInfo weatherForecast(long eventId) throws BusinessError {
+        return call(() -> Mapper.weather(svc.weatherForecast(eventId)));
+    }
+
     @Override public Reservation reserve(String token, long eventId) throws BusinessError {
         return call(() -> Mapper.reservation(svc.reserve(token, eventId)));
     }

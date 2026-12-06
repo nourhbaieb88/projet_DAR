@@ -41,4 +41,8 @@ public final class Dtos {
     public record StatsDTO(int events, int publishedEvents, long totalReservations, long activeReservations,
                            long cancelledReservations, int waiting, double averageFillRate,
                            List<EventStat> perEvent) implements Serializable {}
+
+    /** Prevision meteo du jour de l'evenement, obtenue par l'API externe Open-Meteo (cote serveur). */
+    public record WeatherDTO(String city, String date, double tempMin, double tempMax, int rainProbability,
+                             String description, String source) implements Serializable {}
 }

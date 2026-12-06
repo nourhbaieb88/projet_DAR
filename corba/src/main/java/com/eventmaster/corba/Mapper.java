@@ -34,6 +34,10 @@ final class Mapper {
                 e.capacity, e.reserved, com.eventmaster.common.dto.Enums.EventStatus.valueOf(e.status));
     }
 
+    static WeatherInfo weather(Dtos.WeatherDTO w) {
+        return new WeatherInfo(w.city(), w.date(), w.tempMin(), w.tempMax(), w.rainProbability(), w.description(), w.source());
+    }
+
     static Reservation reservation(Dtos.ReservationDTO r) {
         return new Reservation(r.id(), r.reference(), r.userId(), nz(r.userName()), r.eventId(), nz(r.eventTitle()),
                 r.status().name(), iso(r.createdAt()), iso(r.cancelledAt()));

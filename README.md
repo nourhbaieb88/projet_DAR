@@ -24,8 +24,8 @@ La valeur ajoutée (au-delà d'un simple CRUD de réservations) :
 
 | Membre | Responsabilités |
 |---|---|
-| Membre 1 : **Hana Ben Hmad** | *à compléter avec les tâches réellement réalisées* |
-| Membre 2 : *[nom du binôme]* | *à compléter avec les tâches réellement réalisées* |
+| **Hana Ben Hmad** | Travail en binôme, **toutes les parties réalisées ensemble** : conception, serveur, client, CORBA, tests, documentation, vidéo |
+| **Nour Hbaieb** | Travail en binôme, **toutes les parties réalisées ensemble** : conception, serveur, client, CORBA, tests, documentation, vidéo |
 
 > Voir [Répartition du travail](#répartition-du-travail).
 
@@ -43,6 +43,7 @@ Une case n'est cochée que si la fonctionnalité a été **exécutée et vérifi
 - [x] Historique et statistiques (admin)
 - [x] Rappels automatiques avant l'événement (job serveur, testé ; affichés dans le centre de notifications)
 - [x] Contrôle des rôles **côté serveur** (testé)
+- [x] API externe : météo du jour de l'événement (Open-Meteo, appelée par le serveur, testée)
 - [ ] Export PDF / QR code — *non implémenté*
 - [x] SSL/TLS pour RMI (`--tls`, testé)
 - [x] Docker : serveur complet conteneurisé (Dockerfile + compose), testé ([preuve](docs/evidence/docker-run.txt))
@@ -90,6 +91,7 @@ Détails, règles métier et réponses aux questions d'entretien : [docs/archite
 | CORBA (serveur Java) | JacORB 3.9 + souches `idlj` (JDK 8), exécution sous JDK 17 | Facade IIOP interopérable (`corba/`) |
 | CORBA (client non Java) | omniORB 4.3 (C++), `omniidl` | Client C++ qui appelle le serveur Java (`corba/cpp-client/`) |
 | SSL/TLS | `javax.rmi.ssl` (JDK), certificat auto-signé | RMI chiffré (`--tls`) |
+| API externe | Open-Meteo (HTTP/JSON, sans clé) via `java.net.http` | Météo prévue affichée dans la fiche événement |
 | Docker | Docker 29.10 (Dockerfile + compose, testé) | Déploiement du serveur |
 
 ## Captures d'écran
@@ -433,7 +435,7 @@ le code généré est versionné car le JDK 17 n'a plus d'`idlj`).
 JacORB (le client C++ demande la conversion UTF-8 locale : `nativeCharCodeSet`). Un client Python (omniORBpy) est possible avec le même IDL
 (`omniidl -bpython`) mais n'a pas été exécuté ici : omniORBpy n'est pas installable sur cette machine (pas de paquet Windows, plus de paquet Ubuntu 26.04).
 
-## Fonctionnalités avancées : SSL/TLS et Docker
+## Fonctionnalités avancées : API externe, SSL/TLS et Docker
 
 **RMI sur SSL/TLS** (option `--tls`, serveur et client) : le Registry et l'objet distant utilisent `SslRMIServerSocketFactory` /
 `SslRMIClientSocketFactory` ; le trafic (dont le mot de passe au `login`) est chiffré. Certificat auto-signé de démonstration :
@@ -447,6 +449,13 @@ java -Djavax.net.ssl.trustStore=certs/truststore.p12 -Djavax.net.ssl.trustStoreP
 Test automatique : `TlsRmiTest` (appel chiffré réel ; un client sans SSL est refusé). Limites : certificat auto-signé (en production,
 une autorité de certification) ; JMS (OpenWire) et CORBA/IIOP restent en clair.
 
+**API externe (Open-Meteo)** : la fiche d'un événement affiche la **météo prévue le jour J** (ex. « Couvert, 11 à 19 °C, pluie 4 % »).
+Le client appelle `weatherForecast(eventId)` en RMI ; c'est le **serveur** qui interroge l'API publique
+[Open-Meteo](https://open-meteo.com) (géocodage de la ville puis prévision), met le résultat en cache 30 min et ne transmet
+que le nom de ville et la date (aucune donnée personnelle, pas de clé d'API). Ville configurable : `-Dem.weather.city=Sfax`.
+L'opération existe aussi dans l'IDL CORBA. Si l'API est injoignable ou la date hors des 16 jours de prévision, l'interface affiche
+un message clair et le reste de l'application fonctionne. Tests : `WeatherServiceTest` (réponses simulées, sans réseau).
+
 **Docker** : [Dockerfile](Dockerfile) (build multi-étapes, utilisateur non root) et
 [docker/docker-compose.yml](docker/docker-compose.yml) déploient le serveur complet (RMI, broker JMS, H2 persistant, CORBA) :
 
@@ -458,10 +467,10 @@ java -jar client/target/eventmaster-client.jar          # client JavaFX sur l'h�
 ## Tests
 
 ```bash
-mvn test        # 27 tests, ~45 s
+mvn test        # 31 tests, ~50 s
 ```
 
-Résultat réellement obtenu : **27 tests, 0 échec** (dont 3 tests CORBA et 1 test TLS ; la sortie archivée ci-dessous date d'avant leur ajout) ([docs/evidence/tests-output.txt](docs/evidence/tests-output.txt)).
+Résultat réellement obtenu : **31 tests, 0 échec** (dont 3 tests CORBA, 1 test TLS et 4 tests API météo ; la sortie archivée ci-dessous date d'avant leur ajout) ([docs/evidence/tests-output.txt](docs/evidence/tests-output.txt)).
 
 | Domaine | Test |
 |---|---|
@@ -497,15 +506,17 @@ EventMaster/
 
 ## Répartition du travail
 
-*À compléter par le binôme avec les contributions réelles (les commits GitHub doivent refléter ce tableau).*
-Découpage naturel du code, adapté aux deux membres :
+Hana Ben Hmad et Nour Hbaieb ont travaillé **ensemble sur l'ensemble du projet** (programmation en binôme : une personne écrit,
+l'autre relit et teste, puis les rôles s'inversent). Les commits sont poussés depuis le compte GitHub de l'équipe.
 
-| Périmètre | Membre | Commits / PR |
-|---|---|---|
-| Client JavaFX (écrans, notifications, admin) | *[à renseigner]* | |
-| Serveur RMI, services métier, JDBC, concurrence | *[à renseigner]* | |
-| JMS / JNDI, tests d'intégration | *[à renseigner]* | |
-| README, vidéo, préparation de l'entretien | commun | |
+| Périmètre | Réalisé par |
+|---|---|
+| Conception, architecture, choix des technologies | Hana et Nour, ensemble |
+| Client JavaFX (écrans, notifications, admin) | Hana et Nour, ensemble |
+| Serveur RMI, services métier, JDBC, concurrence | Hana et Nour, ensemble |
+| JMS / JNDI, tests d'intégration | Hana et Nour, ensemble |
+| CORBA interopérable (IDL, JacORB, client C++), TLS, Docker, API météo | Hana et Nour, ensemble |
+| README, vidéo, préparation de l'entretien | Hana et Nour, ensemble |
 
 ## Dépannage
 

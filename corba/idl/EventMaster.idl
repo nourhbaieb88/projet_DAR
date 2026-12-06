@@ -41,6 +41,12 @@ module eventmaster {
         long long totalReservations; long long cancelled; long waiting; double fillRate;
     };
 
+    /** Prevision meteo du jour de l'evenement (API externe Open-Meteo, appelee par le serveur Java). */
+    struct WeatherInfo {
+        string city; string date; double tempMin; double tempMax; long rainProbability;
+        string description; string source;
+    };
+
     typedef sequence<EventStat>     EventStatSeq;
 
     struct StatsInfo {
@@ -69,6 +75,8 @@ module eventmaster {
         EventSeq  listEvents(in string search, in string category, in string sort) raises (BusinessError);
         Event     getEvent(in long long eventId) raises (BusinessError);
         StringSeq listCategories();
+
+        WeatherInfo weatherForecast(in long long eventId) raises (BusinessError);
 
         // Reservations
         Reservation    reserve(in string token, in long long eventId) raises (BusinessError);
