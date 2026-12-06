@@ -1,5 +1,6 @@
 Preuve d'interoperabilite CORBA : client C++ (omniORB 4.3, Ubuntu/WSL2) -> serveur Java (JacORB 3.9, JDK 17, Windows)
 Contrat unique : corba/idl/EventMaster.idl (souches Java par idlj, souches C++ par omniidl). Transport : GIOP/IIOP, port 2809.
+La meteo traverse trois systemes : client C++ -> serveur Java (CORBA) -> API externe Open-Meteo (HTTPS).
 Execution reelle ; commande : corba/cpp-client/run.sh corba/run/eventmaster.ior
 
 ----- sortie du client C++ -----
@@ -15,14 +16,17 @@ categories : [Atelier] [Concours] [Conférence] [Culture] [Sport]
   #3 Concert de printemps | Théâtre Municipal de Sfax | 2026-12-20T20:00 | 0/300 | PUBLISHED
   #4 Hackathon EventMaster 24h | Technopole de Sfax | 2026-12-27T08:00 | 0/40 | PUBLISHED
 
+=== API externe Open-Meteo appelee par le serveur Java (meteo du jour de l'evenement) ===
+Sfax le 2026-12-11 : Couvert, 10.8 a 19.1 C, pluie 4 % (source Open-Meteo)
+
 === erreur metier -> exception IDL BusinessError ===
 BusinessError capturee en C++ : code=UNAUTHENTICATED message=E-mail ou mot de passe incorrect.
 
 === login + reservation + mes reservations ===
 connecte : Alice Martin (USER), jeton de session recu
-reservation EM-ZRTA3Z48 CONFIRMED pour "Tournoi d'échecs inter-facultes"
+reservation EM-689NW3BW CONFIRMED pour "Tournoi d'échecs inter-facultes"
 1 reservation(s) :
-  EM-ZRTA3Z48 | Tournoi d'échecs inter-facultes | CONFIRMED
+  EM-689NW3BW | Tournoi d'échecs inter-facultes | CONFIRMED
 
 === controle de role cote serveur (USER ne peut pas lire les stats) ===
 refuse comme prevu : FORBIDDEN - Opération réservée aux administrateurs.

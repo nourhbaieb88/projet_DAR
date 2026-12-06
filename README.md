@@ -464,6 +464,19 @@ docker compose -f docker/docker-compose.yml up --build -d
 java -jar client/target/eventmaster-client.jar          # client JavaFX sur l'hôte → localhost:1099
 ```
 
+## Vidéo de présentation (2 min 46)
+
+Fichier fourni à part (trop lourd pour Git) : `docs/video/EventMaster_demo.mp4`. Contenu : présentation du problème, architecture,
+**démonstration réelle** de 4 clients JavaFX (capture d'écran, rien n'est simulé), **client C++ ↔ serveur Java en CORBA**, preuves
+(31 tests, Docker, TLS, API météo) et conclusion. Elle se régénère entièrement depuis le dépôt :
+
+```bash
+python scripts/make_slides.py                                   # diapositives (lit docs/evidence/)
+powershell -File docs/video/tts.ps1                             # voix off depuis docs/video/narration.txt
+# enregistrer la démo : serveur sur base vierge + ffmpeg -f gdigrab ... + client --demo, puis
+python scripts/build_video.py                                   # montage (ffmpeg)
+```
+
 ## Tests
 
 ```bash
