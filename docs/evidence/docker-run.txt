@@ -1,0 +1,12 @@
+[BOOT] base de données prête : /data/eventmaster
+[BOOT] broker JMS ActiveMQ démarré sur tcp://127.0.0.1:61616
+[SEED] donnees de demonstration creees (admin@eventmaster.local, alice/bob/carol@eventmaster.local)
+[RMI] Registry démarré sur le port 1099
+[RMI] Service 'EventMasterService' publié (rebind) - en attente de clients...
+[CORBA] ORB JacORB (IIOP) demarre, IOR ecrit dans /data/eventmaster.ior
+[CORBA] clients non Java : lire cet IOR (ex. omniORB C++ : orb->string_to_object("file://..."))
+[RMI] login(alice@eventmaster.local) role=USER
+
+--- client Java de l hote -> conteneur (localhost:1099) ---
+RMI ping = pong
+login = Alice Martin ; evenements = 5

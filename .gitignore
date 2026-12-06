@@ -12,3 +12,10 @@ out/
 docs/video/*
 !docs/video/narration.txt
 !docs/video/tts.ps1
+
+corba/run/
+corba/cpp-client/em_client
+corba/cpp-client/*.o
+corba/cpp-client/EventMaster.hh
+corba/cpp-client/EventMasterSK.cc
+certs/

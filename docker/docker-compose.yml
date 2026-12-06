@@ -1,12 +1,32 @@
-# Broker JMS ActiveMQ Classic dans Docker (alternative au broker embarque dans le serveur).
-# ATTENTION : fichier fourni mais NON TESTE dans notre environnement (Docker n'etait pas installe).
-# Usage : docker compose -f docker/docker-compose.yml up -d
-#         java -jar server/target/eventmaster-server.jar --no-broker --broker tcp://localhost:61616
+# Deploiement complet du serveur EventMaster (RMI + broker JMS embarque + H2 + CORBA) dans Docker.
+#   docker compose -f docker/docker-compose.yml up --build -d
+#   java -jar client/target/eventmaster-client.jar            (client JavaFX sur l'hote, localhost:1099)
+# Pour exposer le serveur a d'autres machines : EM_PUBLIC_HOST=<ip-de-l-hote> docker compose ... up
+# Mots de passe de demonstration : variables EM_ADMIN_PASSWORD / EM_DEMO_PASSWORD (voir .env.example).
 services:
+  server:
+    build: ..
+    image: eventmaster-server
+    container_name: eventmaster-server
+    environment:
+      EM_PUBLIC_HOST: ${EM_PUBLIC_HOST:-localhost}
+      EM_ADMIN_PASSWORD: ${EM_ADMIN_PASSWORD:-Admin2026!}
+      EM_DEMO_PASSWORD: ${EM_DEMO_PASSWORD:-Demo2026!}
+    ports:
+      - "1099:1099"     # Registry RMI
+      - "1100:1100"     # objet distant RMI (port fixe pour Docker)
+      - "61616:61616"   # broker JMS (OpenWire) embarque
+      - "2809:2809"     # CORBA / IIOP
+    volumes:
+      - em-data:/data   # base H2 + IOR CORBA persistants
+    restart: unless-stopped
+
+  # Variante : broker ActiveMQ separe (lancer le serveur avec --no-broker --broker tcp://activemq:61616)
   activemq:
     image: apache/activemq-classic:5.18.3
-    container_name: eventmaster-activemq
+    profiles: ["external-broker"]
     ports:
-      - "61616:61616"   # OpenWire (JMS)
-      - "8161:8161"     # console web (admin / admin par defaut : a changer hors demonstration)
-    restart: unless-stopped
+      - "8161:8161"
+
+volumes:
+  em-data:
