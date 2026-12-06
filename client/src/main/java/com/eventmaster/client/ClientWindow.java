@@ -33,6 +33,7 @@ public class ClientWindow {
         if (scene == null) {
             scene = new Scene(root, w, h);
             scene.getStylesheets().add(getClass().getResource("/style.css").toExternalForm());
+            com.eventmaster.client.ui.Motion.install(scene);
             stage.setScene(scene);
         } else {
             scene.setRoot(root);

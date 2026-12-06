@@ -139,3 +139,154 @@
 .compact .stat-card { -fx-padding: 6 10 6 10; }
 .compact .stat-value { -fx-font-size: 17px; }
 .compact .status-bar { -fx-padding: 2 10 2 10; }
+
+
+/* =====================================================================================
+   THEME PRO : degrades, ombres, onglets modernes, notifications flottantes, bouton flottant
+   ===================================================================================== */
+.root {
+    -em-primary: #4f46e5;
+    -em-primary-dark: #4338ca;
+    -em-bg: #eef0fb;
+    -fx-background-color: linear-gradient(to bottom right, #eef0fb, #f6f4ff);
+}
+
+/* en-tete en degrade avec ombre portee */
+.header-bar {
+    -fx-background-color: linear-gradient(to right, #3730a3, #4f46e5 55%, #7c3aed);
+    -fx-padding: 12 20 12 20;
+    -fx-effect: dropshadow(gaussian, rgba(55,48,163,0.35), 16, 0, 0, 4);
+}
+.header-bar .brand-small { -fx-font-size: 20px; -fx-font-weight: bold; -fx-letter-spacing: 0.5px; }
+.header-bar .chip { -fx-background-color: rgba(255,255,255,0.20); -fx-background-radius: 14; -fx-padding: 4 12 4 12; }
+.header-bar .button { -fx-background-radius: 14; -fx-padding: 5 14 5 14; }
+
+/* cartes flottantes */
+.card {
+    -fx-background-radius: 16;
+    -fx-border-radius: 16;
+    -fx-border-color: rgba(99,102,241,0.10);
+    -fx-effect: dropshadow(gaussian, rgba(49,46,129,0.14), 22, 0.05, 0, 6);
+}
+.card:hover { -fx-effect: dropshadow(gaussian, rgba(49,46,129,0.22), 28, 0.08, 0, 9); }
+.stat-card {
+    -fx-background-color: white;
+    -fx-background-radius: 14;
+    -fx-effect: dropshadow(gaussian, rgba(49,46,129,0.12), 16, 0.04, 0, 4);
+}
+.stat-card:hover { -fx-effect: dropshadow(gaussian, rgba(79,70,229,0.30), 22, 0.1, 0, 7); }
+
+/* boutons : degrade + halo au survol */
+.button { -fx-background-radius: 10; -fx-padding: 7 16 7 16; }
+.button.primary {
+    -fx-background-color: linear-gradient(to right, #4f46e5, #6366f1);
+    -fx-effect: dropshadow(gaussian, rgba(79,70,229,0.40), 10, 0, 0, 3);
+}
+.button.primary:hover { -fx-background-color: linear-gradient(to right, #4338ca, #4f46e5); -fx-effect: dropshadow(gaussian, rgba(79,70,229,0.60), 16, 0.1, 0, 5); }
+.button.primary:disabled { -fx-background-color: #c7c9f0; -fx-effect: none; }
+.button.success { -fx-background-color: linear-gradient(to right, #16a34a, #22c55e); -fx-effect: dropshadow(gaussian, rgba(22,163,74,0.40), 10, 0, 0, 3); }
+.button.success:hover { -fx-effect: dropshadow(gaussian, rgba(22,163,74,0.60), 16, 0.1, 0, 5); }
+.button.warn { -fx-background-color: linear-gradient(to right, #d97706, #f59e0b); -fx-effect: dropshadow(gaussian, rgba(217,119,6,0.40), 10, 0, 0, 3); }
+.button.danger { -fx-background-color: linear-gradient(to right, #dc2626, #ef4444); -fx-effect: dropshadow(gaussian, rgba(220,38,38,0.35), 10, 0, 0, 3); }
+.button.success:disabled, .button.warn:disabled, .button.danger:disabled { -fx-effect: none; }
+.button.ghost { -fx-background-color: #e7e9fb; }
+.button:focused { -fx-focus-color: transparent; -fx-faint-focus-color: transparent; }
+
+/* champs */
+.text-field, .password-field, .combo-box, .date-picker, .spinner {
+    -fx-background-radius: 10; -fx-border-radius: 10; -fx-padding: 4 8 4 8;
+    -fx-border-color: #d9dcf0;
+}
+.text-field:focused, .password-field:focused, .combo-box:focused, .date-picker:focused {
+    -fx-border-color: -em-primary;
+    -fx-effect: dropshadow(gaussian, rgba(79,70,229,0.28), 10, 0.2, 0, 0);
+    -fx-focus-color: transparent; -fx-faint-focus-color: transparent;
+}
+
+/* onglets modernes : soulignement anime par la couleur, fond transparent */
+.tab-pane { -fx-background-color: transparent; }
+.tab-pane > .tab-header-area > .tab-header-background { -fx-background-color: transparent; }
+.tab-pane > .tab-header-area > .headers-region > .tab {
+    -fx-background-color: transparent;
+    -fx-background-radius: 10 10 0 0;
+    -fx-padding: 8 18 8 18;
+    -fx-border-color: transparent;
+    -fx-border-width: 0 0 3 0;
+    -fx-cursor: hand;
+    -fx-focus-color: transparent; -fx-faint-focus-color: transparent;
+}
+.tab-pane > .tab-header-area > .headers-region > .tab:hover { -fx-background-color: rgba(79,70,229,0.08); }
+.tab-pane > .tab-header-area > .headers-region > .tab:selected {
+    -fx-background-color: rgba(79,70,229,0.06);
+    -fx-border-color: transparent transparent #4f46e5 transparent;
+}
+.tab-pane > .tab-header-area > .headers-region > .tab .tab-label { -fx-text-fill: -em-muted; -fx-font-weight: bold; }
+.tab-pane > .tab-header-area > .headers-region > .tab:selected .tab-label { -fx-text-fill: -em-primary; }
+.tab-pane > .tab-content-area { -fx-background-color: transparent; -fx-padding: 12 0 0 0; }
+
+.split-pane { -fx-background-color: transparent; -fx-padding: 0; }
+.split-pane > .split-pane-divider { -fx-background-color: transparent; -fx-padding: 0 3 0 3; }
+
+/* tableaux et listes */
+.table-view, .list-view { -fx-background-radius: 14; -fx-border-radius: 14; -fx-border-color: rgba(99,102,241,0.12);
+    -fx-effect: dropshadow(gaussian, rgba(49,46,129,0.10), 16, 0.03, 0, 4); }
+.table-view .column-header-background { -fx-background-color: linear-gradient(to bottom, #f3f4ff, #e9ebfc); -fx-background-radius: 14 14 0 0; }
+.table-row-cell { -fx-background-color: transparent; -fx-border-color: transparent; }
+.table-row-cell:odd { -fx-background-color: rgba(238,240,251,0.55); }
+.table-row-cell:hover { -fx-background-color: rgba(79,70,229,0.09); }
+.table-row-cell:selected { -fx-background-color: rgba(79,70,229,0.18); }
+.table-view .table-cell { -fx-alignment: center-left; }
+
+.badge { -fx-padding: 3 11 3 11; -fx-background-radius: 12; }
+
+/* barre de progression plus epaisse, aux extremites arrondies */
+.progress-bar > .track { -fx-background-color: #e3e6f6; -fx-background-radius: 10; -fx-pref-height: 14px; }
+.progress-bar > .bar { -fx-background-radius: 10; }
+.progress-bar.ok > .bar { -fx-background-color: linear-gradient(to right, #16a34a, #4ade80); }
+.progress-bar.warn > .bar { -fx-background-color: linear-gradient(to right, #d97706, #fbbf24); }
+.progress-bar.full > .bar { -fx-background-color: linear-gradient(to right, #dc2626, #f87171); }
+
+.status-bar { -fx-background-color: rgba(255,255,255,0.7); -fx-border-color: rgba(99,102,241,0.12) transparent transparent transparent; }
+
+/* ---- notifications flottantes (toasts) ---- */
+.toast {
+    -fx-background-color: white;
+    -fx-background-radius: 14;
+    -fx-padding: 12 12 8 14;
+    -fx-border-color: transparent transparent transparent #4f46e5;
+    -fx-border-width: 0 0 0 5;
+    -fx-border-radius: 14;
+    -fx-effect: dropshadow(gaussian, rgba(17,24,39,0.30), 26, 0.1, 0, 9);
+}
+.toast-ok { -fx-border-color: transparent transparent transparent #16a34a; }
+.toast-error { -fx-border-color: transparent transparent transparent #dc2626; }
+.toast-live { -fx-border-color: transparent transparent transparent #f59e0b; -fx-background-color: #fffbeb;
+    -fx-effect: dropshadow(gaussian, rgba(245,158,11,0.55), 30, 0.15, 0, 8); }
+.toast-title { -fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #111827; }
+.toast-text { -fx-font-size: 12.5px; -fx-text-fill: #374151; }
+.toast-close { -fx-background-color: transparent; -fx-text-fill: #9ca3af; -fx-font-size: 18px; -fx-padding: 0 6 2 6; -fx-cursor: hand; -fx-text-overrun: clip; }
+.toast-close:hover { -fx-text-fill: #111827; -fx-background-color: #f3f4f6; -fx-background-radius: 8; }
+.toast-bar { -fx-background-radius: 3; -fx-background-color: #4f46e5; }
+.toast-bar-ok { -fx-background-color: #16a34a; }
+.toast-bar-error { -fx-background-color: #dc2626; }
+.toast-bar-live { -fx-background-color: #f59e0b; }
+
+/* ---- bouton flottant (cloche) ---- */
+.fab { -fx-cursor: hand; }
+.fab-disc { -fx-fill: linear-gradient(to bottom right, #4f46e5, #7c3aed); -fx-effect: dropshadow(gaussian, rgba(79,70,229,0.55), 20, 0.15, 0, 8); }
+.fab:hover .fab-disc { -fx-effect: dropshadow(gaussian, rgba(124,58,237,0.75), 28, 0.25, 0, 11); }
+.fab-badge { -fx-background-color: #ef4444; -fx-text-fill: white; -fx-font-size: 11px; -fx-font-weight: bold;
+    -fx-background-radius: 10; -fx-padding: 1 6 1 6; -fx-translate-x: 4; -fx-translate-y: -4;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 6, 0, 0, 2); }
+
+/* ---- ecran de connexion ---- */
+.login-root { -fx-background-color: linear-gradient(to bottom right, #312e81, #4f46e5 55%, #7c3aed); }
+.login-card { -fx-background-radius: 22; -fx-border-radius: 22; -fx-border-color: transparent;
+    -fx-effect: dropshadow(gaussian, rgba(17,24,39,0.45), 44, 0.1, 0, 18); }
+.login-card:hover { -fx-effect: dropshadow(gaussian, rgba(17,24,39,0.45), 44, 0.1, 0, 18); }
+.logo { -fx-background-color: linear-gradient(to bottom right, #4f46e5, #7c3aed); -fx-background-radius: 14;
+    -fx-text-fill: white; -fx-font-size: 26px; -fx-font-weight: bold; -fx-min-width: 46; -fx-min-height: 46; -fx-alignment: center;
+    -fx-effect: dropshadow(gaussian, rgba(79,70,229,0.5), 14, 0.1, 0, 5); }
+.compact .logo { -fx-font-size: 18px; -fx-min-width: 34; -fx-min-height: 34; -fx-background-radius: 10; }
+.compact .toast { -fx-padding: 8 10 6 12; }
+.compact .toast-text { -fx-font-size: 11px; }

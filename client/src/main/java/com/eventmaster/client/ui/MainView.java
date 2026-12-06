@@ -16,11 +16,16 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Circle;
+import javafx.scene.shape.SVGPath;
 
 import java.util.List;
 import java.util.Optional;
@@ -44,6 +49,9 @@ public class MainView extends BorderPane {
     private final Label jmsStatus = new Label("JMS : -");
     private final Label rmiStatus = new Label();
     private final TabPane tabs = new TabPane();
+    private final Label bellBadge = new Label();
+    private StackPane bell;
+    private long lastUnread = -1;
     private final Set<String> toasted = ConcurrentHashMap.newKeySet();
 
     public final CatalogueTab catalogue;
@@ -83,9 +91,23 @@ public class MainView extends BorderPane {
             tAdmin = null;
         }
 
-        setTop(new VBox(buildHeader(), banner));
-        setCenter(tabs);
-        BorderPane.setMargin(tabs, new Insets(12));
+        setTop(buildHeader());
+        // couche flottante : notifications (haut droite) + bouton cloche (bas droite) par-dessus les onglets
+        StackPane layers = new StackPane(tabs, banner);
+        StackPane.setAlignment(banner, Pos.TOP_RIGHT);
+        if (backend.isLoggedIn()) {
+            bell = buildBell();
+            StackPane.setAlignment(bell, Pos.BOTTOM_RIGHT);
+            StackPane.setMargin(bell, new Insets(0, 22, 18, 0));
+            layers.getChildren().add(bell);
+        }
+        setCenter(layers);
+        BorderPane.setMargin(layers, new Insets(12));
+        // transition douce a chaque changement d'onglet
+        tabs.getSelectionModel().selectedItemProperty().addListener((o, a, b) -> {
+            if (b != null) Motion.fadeIn(b.getContent(), 260, 10);
+        });
+        Platform.runLater(() -> Motion.fadeIn(layers, 450, 14));
         HBox status = new HBox(16, rmiStatus, jmsStatus);
         status.getStyleClass().add("status-bar");
         status.setAlignment(Pos.CENTER_LEFT);
@@ -196,6 +218,36 @@ public class MainView extends BorderPane {
         tReservations.setText("Mes réservations (" + active + ")");
         tWaitlist.setText("Liste d'attente (" + waiting + (offers > 0 ? ", " + offers + " offre(s) !" : "") + ")");
         tNotifications.setText("Notifications" + (unread > 0 ? " (" + unread + ")" : ""));
+        updateBell(unread);
+    }
+
+    /** Bouton flottant : cloche + pastille du nombre de notifications non lues ; rebondit quand il en arrive une. */
+    private StackPane buildBell() {
+        SVGPath icon = new SVGPath();
+        icon.setContent("M12 2 C8 2 6 5 6 8 L6 12 L4 16 L20 16 L18 12 L18 8 C18 5 16 2 12 2 Z M10 18 C10 19.5 11 21 12 21 C13 21 14 19.5 14 18 Z");
+        icon.setFill(Color.WHITE);
+        icon.setScaleX(1.05);
+        icon.setScaleY(1.05);
+        Circle disc = new Circle(26);
+        disc.getStyleClass().add("fab-disc");
+        bellBadge.getStyleClass().add("fab-badge");
+        StackPane.setAlignment(bellBadge, Pos.TOP_RIGHT);
+        StackPane fab = new StackPane(disc, icon, bellBadge);
+        fab.getStyleClass().add("fab");
+        fab.setMaxSize(56, 56);
+        fab.setPickOnBounds(false);
+        fab.setOnMouseClicked(e -> showTab("Notifications"));
+        Tooltip.install(fab, new Tooltip("Notifications"));
+        bellBadge.setVisible(false);
+        return fab;
+    }
+
+    private void updateBell(long unread) {
+        if (bell == null) return;
+        bellBadge.setText(unread > 99 ? "99+" : String.valueOf(unread));
+        bellBadge.setVisible(unread > 0);
+        if (lastUnread >= 0 && unread > lastUnread) Motion.pop(bell);
+        lastUnread = unread;
     }
 
     // ---------------------------------------------------------------- aides UI

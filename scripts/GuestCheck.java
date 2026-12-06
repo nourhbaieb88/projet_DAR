@@ -20,7 +20,7 @@ public class GuestCheck {
         Thread.sleep(4000);
         Platform.runLater(() -> {
             var w = javafx.stage.Window.getWindows().stream().filter(x -> x instanceof Stage).map(x -> (Stage) x).findFirst().orElseThrow();
-            var tabs = ((javafx.scene.control.TabPane) ((javafx.scene.layout.BorderPane) w.getScene().getRoot()).getCenter()).getTabs();
+            var tabs = ((javafx.scene.control.TabPane) ((javafx.scene.layout.StackPane) ((javafx.scene.layout.BorderPane) w.getScene().getRoot()).getCenter()).getChildren().get(0)).getTabs();
             var split = (javafx.scene.control.SplitPane) tabs.get(0).getContent();
             var table = (javafx.scene.control.TableView<?>) ((javafx.scene.layout.VBox) split.getItems().get(0)).getChildren().get(1);
             System.out.println("Mode visiteur : " + tabs.size() + " onglet(s), " + table.getItems().size() + " evenement(s) affiche(s) sans connexion");

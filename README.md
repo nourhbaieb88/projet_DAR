@@ -99,6 +99,20 @@ Détails, règles métier et réponses aux questions d'entretien : [docs/archite
 Toutes les captures proviennent de l'application réellement exécutée (scénario `--demo`, 4 clients : admin, Alice, Bob, Carol).
 Aucun mot de passe n'est visible.
 
+### Interface moderne et animée
+
+Thème refait (dégradés, cartes flottantes avec ombres, onglets modernes) et animations JavaFX natives, sans bibliothèque externe :
+
+* **Notifications flottantes** (toasts) en haut à droite : glissement + fondu, barre de temps, pause au survol, fermeture au clic ;
+  l'offre de place reçue en direct par JMS **pulse** pour attirer l'attention ([`Banner.java`](client/src/main/java/com/eventmaster/client/ui/Banner.java)).
+* **Bouton flottant « cloche »** en bas à droite avec pastille du nombre de notifications non lues (rebond à l'arrivée d'une nouvelle).
+* **Écran de connexion** : dégradé, bulles qui flottent lentement, carte qui apparaît en fondu.
+* **Transitions** : fondu à chaque changement d'onglet et de fiche, barre de places qui se remplit en douceur, boutons qui se soulèvent au survol
+  ([`Motion.java`](client/src/main/java/com/eventmaster/client/ui/Motion.java), thème dans [`style.css`](client/src/main/resources/style.css)).
+
+![Connexion](docs/images/20-interface-pro-connexion.png)
+![Notifications flottantes](docs/images/21-interface-pro-notifications-flottantes.png)
+
 ### Parcours illustré du scénario principal
 
 **0. Quatre clients connectés en même temps** — chaque fenêtre est un client JavaFX indépendant, relié au même serveur

@@ -108,7 +108,10 @@ public class CatalogueTab extends SplitPane {
                 if (!empty && e != null && e.isFull()) getStyleClass().add("full-row");
             }
         });
-        table.getSelectionModel().selectedItemProperty().addListener((o, a, b) -> updateDetail());
+        table.getSelectionModel().selectedItemProperty().addListener((o, a, b) -> {
+            updateDetail();
+            if (b != null && (a == null || a.id() != b.id())) Motion.fadeIn(detailCard, 240, 8);
+        });
         VBox.setVgrow(table, Priority.ALWAYS);
         VBox box = new VBox(10, tools, table);
         box.setPadding(new Insets(12));
@@ -123,6 +126,7 @@ public class CatalogueTab extends SplitPane {
     }
 
     private final Label dWeather = new Label();
+    private VBox detailCard;
     private final Map<Long, String> weatherCache = new ConcurrentHashMap<>();
 
     private VBox buildDetail() {
@@ -147,7 +151,7 @@ public class CatalogueTab extends SplitPane {
         acceptBtn.setMaxWidth(Double.MAX_VALUE);
         acceptBtn.setOnAction(e -> acceptOffer());
 
-        VBox box = new VBox(10, dTitle, dMeta, dWeather, dDesc, new Separator(), dSeats, bar, dMine, reserveBtn, waitBtn, acceptBtn);
+        VBox box = detailCard = new VBox(10, dTitle, dMeta, dWeather, dDesc, new Separator(), dSeats, bar, dMine, reserveBtn, waitBtn, acceptBtn);
         box.getStyleClass().add("card");
         box.setPadding(new Insets(18));
         ScrollPane scroll = new ScrollPane(box);
@@ -225,7 +229,7 @@ public class CatalogueTab extends SplitPane {
         dSeats.setText(e.isFull() ? "Complet (" + e.capacity() + " / " + e.capacity() + " places prises)"
                 : e.available() + " place(s) disponible(s) sur " + e.capacity());
         double fill = e.capacity() == 0 ? 0 : (double) e.reserved() / e.capacity();
-        bar.setProgress(fill);
+        Motion.animateProgress(bar, fill);
         bar.getStyleClass().removeAll("ok", "warn", "full");
         bar.getStyleClass().add(e.isFull() ? "full" : fill > 0.75 ? "warn" : "ok");
 
